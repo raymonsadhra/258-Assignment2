@@ -1,0 +1,21 @@
+.DS_Store
+.ipynb_checkpoints/
+.jupyter/
+.mplconfig/
+.cache/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+
+# The raw dataset is reproducible from the documented official URL and is too
+# large for source control.
+data/*.json.gz
+data/*.tmp
+
+# Generated caches. Final research artifacts and workbook.html are retained.
+artifacts/cache/
+artifacts/*.lock

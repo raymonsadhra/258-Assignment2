@@ -1,0 +1,553 @@
+{
+  "artifacts": [
+    "artifacts/smoke/figures/01_fit_class_distribution.png",
+    "artifacts/smoke/figures/02_missing_values.png",
+    "artifacts/smoke/figures/03_interaction_frequency.png",
+    "artifacts/smoke/figures/04_category_frequency.png",
+    "artifacts/smoke/figures/05_fit_by_category.png",
+    "artifacts/smoke/figures/06_size_by_fit.png",
+    "artifacts/smoke/figures/07_measurements_by_fit.png",
+    "artifacts/smoke/figures/08_review_length_by_fit.png",
+    "artifacts/smoke/figures/09_rating_by_fit.png",
+    "artifacts/smoke/figures/10_yearly_volume.png",
+    "artifacts/smoke/figures/11_main_model_comparison.png",
+    "artifacts/smoke/figures/12_accuracy_vs_macro_f1.png",
+    "artifacts/smoke/figures/13_confusion_matrices.png",
+    "artifacts/smoke/figures/14_minority_precision_recall.png",
+    "artifacts/smoke/figures/15_feature_ablation.png",
+    "artifacts/smoke/figures/16_logistic_regularization.png",
+    "artifacts/smoke/figures/17_weighted_logistic_regularization.png",
+    "artifacts/smoke/figures/18_user_cold_start.png",
+    "artifacts/smoke/figures/19_item_cold_start.png",
+    "artifacts/smoke/figures/20_temporal_vs_random.png",
+    "artifacts/smoke/figures/21_bootstrap_intervals.png",
+    "artifacts/smoke/figures/22_abstention_tradeoff.png",
+    "artifacts/smoke/figures/23_confidence_bins.png",
+    "artifacts/smoke/figures/24_retrospective_text_comparison.png",
+    "artifacts/smoke/metrics/abstention_curve.csv",
+    "artifacts/smoke/metrics/abstention_summary.json",
+    "artifacts/smoke/metrics/anonymized_error_examples.csv",
+    "artifacts/smoke/metrics/bootstrap_intervals.csv",
+    "artifacts/smoke/metrics/category_counts.csv",
+    "artifacts/smoke/metrics/cold_start.csv",
+    "artifacts/smoke/metrics/confidence_bins.csv",
+    "artifacts/smoke/metrics/dataset_summary.json",
+    "artifacts/smoke/metrics/error_by_category.csv",
+    "artifacts/smoke/metrics/error_by_measurement_availability.csv",
+    "artifacts/smoke/metrics/feature_ablation.csv",
+    "artifacts/smoke/metrics/findings.json",
+    "artifacts/smoke/metrics/fit_by_major_category.csv",
+    "artifacts/smoke/metrics/missingness.csv",
+    "artifacts/smoke/metrics/paired_bootstrap.json",
+    "artifacts/smoke/metrics/random_test_metrics.csv",
+    "artifacts/smoke/metrics/random_validation_metrics.csv",
+    "artifacts/smoke/metrics/rating_by_fit.csv",
+    "artifacts/smoke/metrics/regularization_sensitivity.csv",
+    "artifacts/smoke/metrics/selected_hyperparameters.json",
+    "artifacts/smoke/metrics/split_summary.json",
+    "artifacts/smoke/metrics/temporal_test_metrics.csv",
+    "artifacts/smoke/metrics/temporal_validation_metrics.csv",
+    "artifacts/smoke/metrics/text_test_metrics.csv",
+    "artifacts/smoke/metrics/text_validation_metrics.csv",
+    "artifacts/smoke/metrics/top_structured_coefficients.csv",
+    "artifacts/smoke/metrics/top_text_coefficients.csv",
+    "artifacts/smoke/metrics/yearly_volume.csv"
+  ],
+  "best_pre_rental_model_id": "M9",
+  "best_probability_model_id": "M9",
+  "configuration": {
+    "bootstrap_replicates": 500,
+    "force": true,
+    "hgb_learning_rate_grid": [
+      0.05,
+      0.1
+    ],
+    "hgb_max_iter": 120,
+    "hgb_max_leaf_nodes_grid": [
+      15,
+      31
+    ],
+    "history_alpha_grid": [
+      2.0,
+      10.0,
+      30.0
+    ],
+    "logistic_c_grid": [
+      0.1,
+      1.0,
+      10.0
+    ],
+    "mode": "smoke",
+    "n_jobs": -1,
+    "random_train_fraction": 0.8,
+    "random_validation_fraction": 0.1,
+    "ridge_alpha_grid": [
+      1.0,
+      10.0,
+      100.0
+    ],
+    "seed": 42,
+    "smoke_rows": 12000,
+    "svm_c_grid": [
+      0.1,
+      1.0
+    ],
+    "temporal_train_fraction": 0.7,
+    "temporal_validation_fraction": 0.15,
+    "text_max_features": 30000,
+    "text_min_df": 5
+  },
+  "dataset": {
+    "active_run_rows": 12000,
+    "bytes": 30744190,
+    "cleaning_report": {
+      "implausible_values_set_missing": {
+        "age_num": 129,
+        "bmi": 0,
+        "rating_num": 0,
+        "size_num": 0
+      },
+      "input_rows": 192355,
+      "invalid_date_rows": 0,
+      "invalid_label_rows": 0,
+      "valid_date_rows": 192355,
+      "valid_label_rows": 192355
+    },
+    "dimensions_after_exact_deduplication": [
+      192355,
+      15
+    ],
+    "dimensions_raw": [
+      192544,
+      15
+    ],
+    "duplicate_report": {
+      "exact_duplicate_rows_removed": 189,
+      "input_rows": 192544,
+      "output_rows": 192355
+    },
+    "load_report": {
+      "columns": [
+        "fit",
+        "user_id",
+        "bust size",
+        "item_id",
+        "weight",
+        "rating",
+        "rented for",
+        "review_text",
+        "body type",
+        "review_summary",
+        "category",
+        "height",
+        "size",
+        "age",
+        "review_date",
+        "_source_row",
+        "_record_signature"
+      ],
+      "malformed_examples": [],
+      "malformed_json_rows": 0,
+      "non_object_rows": 0,
+      "path": "/Users/raymonsadhra/CSE258/Assignment2/258-Assignment2/data/renttherunway_final_data.json.gz",
+      "total_lines_read": 192544,
+      "valid_object_rows": 192544
+    },
+    "path": "data/renttherunway_final_data.json.gz",
+    "sha256": "c24b32298c8732521fa19fcd216401f609f170bbfccf3359c038f803c711c7ae",
+    "summary": {
+      "cleaned_deduplicated_rows": 192355,
+      "columns": [
+        "age",
+        "body type",
+        "bust size",
+        "category",
+        "fit",
+        "height",
+        "item_id",
+        "rating",
+        "rented for",
+        "review_date",
+        "review_summary",
+        "review_text",
+        "size",
+        "user_id",
+        "weight"
+      ],
+      "date_max": "2018-01-08",
+      "date_min": "2010-11-03",
+      "interaction_density_percent": 0.031133582317145986,
+      "interaction_sparsity_percent": 99.96886641768286,
+      "item_interactions": {
+        "max": 2240,
+        "mean": 32.88119658119658,
+        "median": 14.0,
+        "p95": 106.0,
+        "p99": 324.5500000000011,
+        "singletons": 341
+      },
+      "label_counts": {
+        "fit": 141909,
+        "large": 24699,
+        "small": 25747
+      },
+      "label_proportions": {
+        "fit": 0.7377453146525954,
+        "large": 0.12840321280964884,
+        "small": 0.1338514725377557
+      },
+      "raw_rows": 192544,
+      "repeated_pair_excess_rows": 77,
+      "review_word_count": {
+        "mean": 65.32397390242001,
+        "median": 56.0,
+        "p95": 146.0
+      },
+      "unique_items": 5850,
+      "unique_user_item_pairs": 192278,
+      "unique_users": 105571,
+      "user_interactions": {
+        "max": 435,
+        "mean": 1.8220439325193472,
+        "median": 1.0,
+        "p95": 5.0,
+        "p99": 11.0,
+        "singletons": 71863
+      }
+    }
+  },
+  "dependencies": {
+    "matplotlib": "3.10.6",
+    "nbclient": "0.10.2",
+    "nbconvert": "7.16.6",
+    "nbformat": "5.10.4",
+    "numpy": "2.2.6",
+    "pandas": "2.3.0",
+    "pytest": "9.0.3",
+    "scikit-learn": "1.9.1",
+    "scipy": "1.15.2",
+    "seaborn": "0.13.2"
+  },
+  "execution_times": {
+    "total_experiment_seconds": 21.639073292259127
+  },
+  "experiments": {
+    "A": "SMOKE_TEST_PASSED",
+    "B": "SMOKE_TEST_PASSED",
+    "C": "SMOKE_TEST_PASSED",
+    "D": "SMOKE_TEST_PASSED",
+    "E": "SMOKE_TEST_PASSED",
+    "F": "SMOKE_TEST_PASSED",
+    "G": "SMOKE_TEST_PASSED",
+    "H": "SMOKE_TEST_PASSED",
+    "I": "SMOKE_TEST_PASSED",
+    "J": "SMOKE_TEST_PASSED"
+  },
+  "git_revision": null,
+  "known_warnings": [
+    "review_date is a proxy for feedback availability, not transaction time",
+    "profile measurements may have been recorded retrospectively",
+    "class-weighted model probabilities are not assumed calibrated",
+    "text/rating models are retrospective and unavailable pre-rental",
+    "smoke run uses a deterministic real-data sample; not final results"
+  ],
+  "mode": "smoke",
+  "notebook": {
+    "execution_status": "NOT_STARTED",
+    "html_export_status": "NOT_STARTED"
+  },
+  "python": {
+    "implementation": "CPython",
+    "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+    "version": "3.13.1"
+  },
+  "random_seed": 42,
+  "run_id": "smoke-20261128T211450Z-c24b3229",
+  "selected_hyperparameters": {
+    "chronological": {
+      "M0": {},
+      "M1": {
+        "seed": 42
+      },
+      "M2": {
+        "alpha": 2.0
+      },
+      "M3": {
+        "history_alpha": 2.0,
+        "support_scale": 2.0
+      },
+      "M4": {
+        "alpha": 1.0,
+        "cutoffs": [
+          0.5,
+          1.5
+        ]
+      },
+      "M5": {
+        "C": 0.1
+      },
+      "M6": {
+        "C": 0.1
+      },
+      "M7": {
+        "C": 0.1
+      },
+      "M8": {
+        "C": 0.1,
+        "history_alpha": 2.0
+      },
+      "M9": {
+        "class_weight": "balanced",
+        "history_alpha": 2.0,
+        "learning_rate": 0.05,
+        "max_iter": 40,
+        "max_leaf_nodes": 15
+      }
+    },
+    "random": {
+      "M0": {},
+      "M3": {
+        "history_alpha": 2.0
+      },
+      "M5": {
+        "C": 0.1
+      },
+      "M6": {
+        "C": 0.1
+      },
+      "M8": {
+        "C": 0.1,
+        "history_alpha": 2.0
+      }
+    },
+    "retrospective": {
+      "M10": {
+        "alpha": 1.0,
+        "max_features": 8000,
+        "min_df": 2
+      },
+      "M11": {
+        "C": 0.1,
+        "max_features": 8000,
+        "min_df": 2
+      },
+      "M12": {
+        "C": 0.1,
+        "max_features": 8000,
+        "min_df": 2,
+        "ngram_range": [
+          1,
+          1
+        ]
+      },
+      "M12_MASKED": {
+        "C": 0.1,
+        "mask": "predefined_fit_phrases",
+        "ngram_range": [
+          1,
+          1
+        ]
+      },
+      "M13": {
+        "C": 0.1,
+        "include_rating": false,
+        "max_features": 8000
+      },
+      "M13R": {
+        "C": 0.1,
+        "include_rating": true,
+        "max_features": 8000
+      },
+      "RATING": {
+        "C": 0.1,
+        "class_weight": "balanced",
+        "include_rating": true
+      }
+    }
+  },
+  "splits": {
+    "chronological": {
+      "class_distribution": {
+        "test": {
+          "counts": {
+            "0": 259,
+            "1": 1324,
+            "2": 216
+          },
+          "proportions": {
+            "0": 0.14396887159533073,
+            "1": 0.735964424680378,
+            "2": 0.12006670372429128
+          }
+        },
+        "train": {
+          "counts": {
+            "0": 1084,
+            "1": 6233,
+            "2": 1085
+          },
+          "proportions": {
+            "0": 0.12901690073791955,
+            "1": 0.7418471792430373,
+            "2": 0.1291359200190431
+          }
+        },
+        "validation": {
+          "counts": {
+            "0": 262,
+            "1": 1297,
+            "2": 240
+          },
+          "proportions": {
+            "0": 0.14563646470261257,
+            "1": 0.7209560867148416,
+            "2": 0.13340744858254586
+          }
+        }
+      },
+      "date_ranges": {
+        "test": {
+          "max": "2018-01-05T00:00:00",
+          "min": "2017-09-01T00:00:00"
+        },
+        "train": {
+          "max": "2017-03-24T00:00:00",
+          "min": "2010-11-03T00:00:00"
+        },
+        "validation": {
+          "max": "2017-08-31T00:00:00",
+          "min": "2017-03-25T00:00:00"
+        }
+      },
+      "fractions": {
+        "test": 0.14991666666666667,
+        "train": 0.7001666666666667,
+        "validation": 0.14991666666666667
+      },
+      "overlap_with_train": {
+        "test": {
+          "item_overlap_unique_count": 505,
+          "item_overlap_unique_fraction": 0.3840304182509506,
+          "item_seen_row_fraction": 0.4180100055586437,
+          "pair_overlap_unique_count": 0,
+          "pair_overlap_unique_fraction": 0.0,
+          "pair_seen_row_fraction": 0.0,
+          "user_overlap_unique_count": 92,
+          "user_overlap_unique_fraction": 0.05463182897862233,
+          "user_seen_row_fraction": 0.06003335186214564
+        },
+        "validation": {
+          "item_overlap_unique_count": 642,
+          "item_overlap_unique_fraction": 0.5164923572003218,
+          "item_seen_row_fraction": 0.5347415230683713,
+          "pair_overlap_unique_count": 0,
+          "pair_overlap_unique_fraction": 0.0,
+          "pair_seen_row_fraction": 0.0,
+          "user_overlap_unique_count": 106,
+          "user_overlap_unique_fraction": 0.06351108448172559,
+          "user_seen_row_fraction": 0.07670928293496387
+        }
+      },
+      "protocol": "chronological",
+      "sizes": {
+        "test": 1799,
+        "train": 8402,
+        "validation": 1799
+      },
+      "total_rows": 12000
+    },
+    "stratified_random": {
+      "class_distribution": {
+        "test": {
+          "counts": {
+            "0": 161,
+            "1": 885,
+            "2": 154
+          },
+          "proportions": {
+            "0": 0.13416666666666666,
+            "1": 0.7375,
+            "2": 0.12833333333333333
+          }
+        },
+        "train": {
+          "counts": {
+            "0": 1284,
+            "1": 7083,
+            "2": 1233
+          },
+          "proportions": {
+            "0": 0.13375,
+            "1": 0.7378125,
+            "2": 0.1284375
+          }
+        },
+        "validation": {
+          "counts": {
+            "0": 160,
+            "1": 886,
+            "2": 154
+          },
+          "proportions": {
+            "0": 0.13333333333333333,
+            "1": 0.7383333333333333,
+            "2": 0.12833333333333333
+          }
+        }
+      },
+      "date_ranges": {
+        "test": {
+          "max": "2018-01-03T00:00:00",
+          "min": "2011-11-16T00:00:00"
+        },
+        "train": {
+          "max": "2018-01-05T00:00:00",
+          "min": "2010-11-03T00:00:00"
+        },
+        "validation": {
+          "max": "2018-01-04T00:00:00",
+          "min": "2011-11-14T00:00:00"
+        }
+      },
+      "fractions": {
+        "test": 0.1,
+        "train": 0.8,
+        "validation": 0.1
+      },
+      "overlap_with_train": {
+        "test": {
+          "item_overlap_unique_count": 682,
+          "item_overlap_unique_fraction": 0.8138424821002387,
+          "item_seen_row_fraction": 0.8625,
+          "pair_overlap_unique_count": 1,
+          "pair_overlap_unique_fraction": 0.0008333333333333334,
+          "pair_seen_row_fraction": 0.0008333333333333334,
+          "user_overlap_unique_count": 144,
+          "user_overlap_unique_fraction": 0.12141652613827993,
+          "user_seen_row_fraction": 0.125
+        },
+        "validation": {
+          "item_overlap_unique_count": 666,
+          "item_overlap_unique_fraction": 0.8112058465286236,
+          "item_seen_row_fraction": 0.8633333333333333,
+          "pair_overlap_unique_count": 0,
+          "pair_overlap_unique_fraction": 0.0,
+          "pair_seen_row_fraction": 0.0,
+          "user_overlap_unique_count": 153,
+          "user_overlap_unique_fraction": 0.1297709923664122,
+          "user_seen_row_fraction": 0.14
+        }
+      },
+      "protocol": "stratified_random",
+      "sizes": {
+        "test": 1200,
+        "train": 9600,
+        "validation": 1200
+      },
+      "total_rows": 12000
+    }
+  },
+  "status": "SMOKE_TEST_PASSED",
+  "timestamp_completed_utc": "2026-11-28T21:15:11.901987+00:00",
+  "timestamp_started_utc": "2026-11-28T21:14:50.262796+00:00"
+}

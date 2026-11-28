@@ -1,0 +1,94 @@
+{
+  "H1": {
+    "majority_accuracy": 0.735964424680378,
+    "majority_macro_f1": 0.28263421923364285,
+    "status": "supported",
+    "weighted_accuracy": 0.33407448582545857,
+    "weighted_large_recall": 0.5509259259259259,
+    "weighted_macro_f1": 0.317584591356318,
+    "weighted_small_recall": 0.528957528957529
+  },
+  "H2": {
+    "paired_user_cluster_ci": [
+      0.008300840093579443,
+      0.03781372980792792
+    ],
+    "personalized_minus_nonpersonalized_test_macro_f1": 0.025206066181889586,
+    "status": "supported"
+  },
+  "H3": {
+    "note": "descriptive supported strata; no causal interpretation",
+    "personalized_6_plus_user_macro_f1": 0.6666666666666666,
+    "personalized_unseen_user_macro_f1": 0.3397205732024647,
+    "status": "supported_by_observed_strata"
+  },
+  "H4": {
+    "availability": "review text and current rating are post-rental only",
+    "best_retrospective_minus_pre_rental_macro_f1": 0.31866111261284724,
+    "status": "supported"
+  },
+  "H5": {
+    "best_ordinal_or_nonlinear_model": "M9",
+    "macro_f1_delta_vs_unweighted_logistic": 0.05576703792013987,
+    "status": "supported"
+  },
+  "abstention": {
+    "calibration_claim": false,
+    "model_id": "M9",
+    "model_name": "Histogram gradient boosting",
+    "note": "Raw confidence is diagnostic; class-weighted probabilities are not assumed calibrated.",
+    "selected_on": "validation",
+    "selected_threshold": 0.35,
+    "selection_rule": "highest validation accuracy with overall coverage >= 0.50 and minority coverage >= 0.40; ties macro-F1 then threshold",
+    "test": {
+      "accuracy": 0.3731007315700619,
+      "coverage": 0.9877709838799333,
+      "covered_recall_large": 0.4788732394366197,
+      "covered_recall_small": 0.5736434108527132,
+      "macro_f1": 0.3423663496370479,
+      "minority_accuracy": 0.5307855626326964,
+      "minority_coverage": 0.991578947368421,
+      "minority_n_retained": 471,
+      "minority_n_total": 475,
+      "n_abstained": 22,
+      "n_retained": 1777,
+      "stage": "test",
+      "threshold": 0.35
+    },
+    "validation": {
+      "accuracy": 0.4024802705749718,
+      "coverage": 0.9861033907726515,
+      "covered_recall_large": 0.5517241379310345,
+      "covered_recall_small": 0.5900383141762452,
+      "macro_f1": 0.37544388086490454,
+      "minority_accuracy": 0.5720081135902637,
+      "minority_coverage": 0.9820717131474104,
+      "minority_n_retained": 493.0,
+      "minority_n_total": 502.0,
+      "n_abstained": 25.0,
+      "n_retained": 1774.0,
+      "threshold": 0.35
+    }
+  },
+  "best_pre_rental_model": {
+    "model_id": "M9",
+    "model_name": "Histogram gradient boosting",
+    "selection_basis": "highest chronological validation macro_f1",
+    "test_accuracy": 0.37409672040022235,
+    "test_macro_f1": 0.3432835820895522,
+    "validation_macro_f1": 0.3746785430182866
+  },
+  "best_probability_model_for_abstention": "M9",
+  "best_retrospective_model": {
+    "model_id": "M11",
+    "model_name": "Count logistic regression (retrospective)",
+    "selection_note": "test summary shown after validation-selected configurations; retrospective only",
+    "test_accuracy": 0.7959977765425236,
+    "test_macro_f1": 0.6362457039691652
+  },
+  "run_id": "smoke-20261128T211450Z-c24b3229",
+  "selected_history_alpha": {
+    "chronological": 2.0,
+    "random": 2.0
+  }
+}

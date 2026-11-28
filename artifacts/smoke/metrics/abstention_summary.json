@@ -1,0 +1,38 @@
+{
+  "calibration_claim": false,
+  "model_id": "M9",
+  "model_name": "Histogram gradient boosting",
+  "note": "Raw confidence is diagnostic; class-weighted probabilities are not assumed calibrated.",
+  "selected_on": "validation",
+  "selected_threshold": 0.35,
+  "selection_rule": "highest validation accuracy with overall coverage >= 0.50 and minority coverage >= 0.40; ties macro-F1 then threshold",
+  "test": {
+    "accuracy": 0.3731007315700619,
+    "coverage": 0.9877709838799333,
+    "covered_recall_large": 0.4788732394366197,
+    "covered_recall_small": 0.5736434108527132,
+    "macro_f1": 0.3423663496370479,
+    "minority_accuracy": 0.5307855626326964,
+    "minority_coverage": 0.991578947368421,
+    "minority_n_retained": 471,
+    "minority_n_total": 475,
+    "n_abstained": 22,
+    "n_retained": 1777,
+    "stage": "test",
+    "threshold": 0.35
+  },
+  "validation": {
+    "accuracy": 0.4024802705749718,
+    "coverage": 0.9861033907726515,
+    "covered_recall_large": 0.5517241379310345,
+    "covered_recall_small": 0.5900383141762452,
+    "macro_f1": 0.37544388086490454,
+    "minority_accuracy": 0.5720081135902637,
+    "minority_coverage": 0.9820717131474104,
+    "minority_n_retained": 493.0,
+    "minority_n_total": 502.0,
+    "n_abstained": 25.0,
+    "n_retained": 1774.0,
+    "threshold": 0.35
+  }
+}

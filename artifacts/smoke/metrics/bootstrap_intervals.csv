@@ -1,0 +1,4 @@
+model_id,model,n_samples,n_user_clusters,n_bootstrap,confidence_level,ci_method,macro_f1,bootstrap_macro_f1_mean,bootstrap_macro_f1_std,macro_f1_ci_lower,macro_f1_ci_upper
+M9,Histogram gradient boosting,1799,1684,100,0.95,user_cluster_percentile,0.3432835820895523,0.3423146028884244,0.012312059904085295,0.3189899730324946,0.3655178620794084
+M6,Class-weighted logistic regression,1799,1684,100,0.95,user_cluster_percentile,0.31758459135631806,0.31844781600857536,0.010791359391878577,0.2969066870122841,0.3391102462585592
+M8,Enhanced personalized logistic regression,1799,1684,100,0.95,user_cluster_percentile,0.34279065753820764,0.3419735918058335,0.012039528849624831,0.3179710514136236,0.3621491143392007
