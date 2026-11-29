@@ -8,6 +8,8 @@ into hyperparameters or thresholds.
 
 from __future__ import annotations
 
+import gc
+import hashlib
 import importlib.metadata
 import json
 import platform
@@ -300,7 +302,6 @@ def _select_best(
         key=lambda pair: (
             pair[0]["macro_f1"],
             pair[0]["balanced_accuracy"],
-            -pair[0]["total_time_seconds"],
         ),
     )
     return LockedModel(model_id, model_name, outcome, validation_record)
@@ -367,10 +368,18 @@ def _history_frames(
     test_history = transformer.transform(test)
 
     def attach(frame: pd.DataFrame, history: pd.DataFrame) -> pd.DataFrame:
-        overlap = set(frame.columns) & set(history.columns)
-        if overlap:
-            frame = frame.drop(columns=sorted(overlap))
-        return frame.join(history)
+        # Downstream history models and diagnostics need only the structured
+        # pre-rental allowlist plus the target.  Avoid carrying raw text and
+        # other object columns into three additional full-size frames.
+        base_columns = list(
+            dict.fromkeys(
+                ["target", *NUMERIC_BASE_FEATURES, *CATEGORICAL_BASE_FEATURES]
+            )
+        )
+        missing = sorted(set(base_columns) - set(frame.columns))
+        if missing:
+            raise KeyError(f"History attachment is missing base columns: {missing}")
+        return frame.loc[:, base_columns].join(history)
 
     return (
         attach(train, train_history),
@@ -521,25 +530,19 @@ def _run_primary_models(
         candidates.append((record, outcome))
     locked_models["M2"] = _select_best("M2", "Smoothed category prior", candidates)
 
-    # Build leakage-safe history for each smoothing candidate and select M3.
-    history_cache: dict[float, tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]] = {}
+    # M3 validation only needs the immutable lookup fitted on all training
+    # rows.  Chronological per-row training history is expensive and M3.fit
+    # consumes only y, so construct it once after validation selects alpha.
     history_candidates: list[tuple[dict[str, Any], FittedOutcome]] = []
     oof_folds = 3 if config.is_smoke else 5
     for alpha in _grid(config, config.history_alpha_grid):
         alpha = float(alpha)
-        train_h, validation_h, test_h, _ = _history_frames(
-            train,
-            validation,
-            test,
-            alpha=alpha,
-            protocol="chronological",
-            seed=config.seed,
-            oof_folds=oof_folds,
+        validation_h = HistoricalFeatureTransformer(alpha=alpha).fit(train).transform(
+            validation
         )
-        history_cache[alpha] = (train_h, validation_h, test_h)
         outcome = _fit_and_validate(
             HistoricalPriorClassifier(support_scale=alpha),
-            train_h,
+            train,
             y_train,
             validation_h,
             y_validation,
@@ -560,7 +563,15 @@ def _run_primary_models(
         "M3", "Historical user/item prior", history_candidates
     )
     selected_history_alpha = float(locked_models["M3"].outcome.parameters["history_alpha"])
-    train_history, validation_history, test_history = history_cache[selected_history_alpha]
+    train_history, validation_history, test_history, _ = _history_frames(
+        train,
+        validation,
+        test,
+        alpha=selected_history_alpha,
+        protocol="chronological",
+        seed=config.seed,
+        oof_folds=oof_folds,
+    )
 
     # M4: ordinal ridge. Each alpha is fit once; cutoffs are validation-only.
     ridge_candidates: list[tuple[dict[str, Any], FittedOutcome]] = []
@@ -570,7 +581,9 @@ def _run_primary_models(
         fit_start = time.perf_counter()
         regressor.fit(train, y_train)
         fit_time = time.perf_counter() - fit_start
+        validation_start = time.perf_counter()
         validation_values = np.asarray(regressor.predict(validation), dtype=float)
+        validation_inference_time = time.perf_counter() - validation_start
         train_values = np.asarray(regressor.predict(train), dtype=float)
         for cutoffs in cutoff_grid:
             adapter = _FittedOrdinalPredictor(regressor, cutoffs)
@@ -579,7 +592,7 @@ def _run_primary_models(
                 y_validation,
                 validation_predictions,
                 fit_time_seconds=fit_time,
-                inference_time_seconds=0.0,
+                inference_time_seconds=validation_inference_time,
             )
             parameters = {"alpha": float(alpha), "cutoffs": list(cutoffs)}
             outcome = FittedOutcome(
@@ -640,6 +653,8 @@ def _run_primary_models(
         family_candidates: list[tuple[dict[str, Any], FittedOutcome]] = []
         for value in _grid(config, parameter_values):
             parameters = {parameter_name: float(value)}
+            if model_id in {"M6", "M7", "M8"}:
+                parameters["class_weight"] = "balanced"
             if model_id in {"M8", "M9"}:
                 parameters["history_alpha"] = selected_history_alpha
             outcome = _fit_and_validate(
@@ -856,7 +871,6 @@ def _run_feature_ablation(
                 key=lambda pair: (
                     pair[0]["macro_f1"],
                     pair[0]["balanced_accuracy"],
-                    -pair[0]["total_time_seconds"],
                 ),
             )
             locked = LockedModel(
@@ -979,23 +993,17 @@ def _run_random_diagnostic(
         ALL_STRUCTURED.name,
     )
 
-    history_cache: dict[float, tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]] = {}
+    # Select smoothing with fixed full-training lookups, then pay for the
+    # five-fold OOF training histories only once at the selected alpha.
     history_candidates: list[tuple[dict[str, Any], FittedOutcome]] = []
     for alpha in _grid(config, config.history_alpha_grid):
         alpha = float(alpha)
-        train_h, validation_h, test_h, _ = _history_frames(
-            train,
-            validation,
-            test,
-            alpha=alpha,
-            protocol="stratified_random",
-            seed=config.seed,
-            oof_folds=3 if config.is_smoke else 5,
+        validation_h = HistoricalFeatureTransformer(alpha=alpha).fit(train).transform(
+            validation
         )
-        history_cache[alpha] = (train_h, validation_h, test_h)
         outcome = _fit_and_validate(
             HistoricalPriorClassifier(support_scale=alpha),
-            train_h,
+            train,
             y_train,
             validation_h,
             y_validation,
@@ -1016,7 +1024,15 @@ def _run_random_diagnostic(
         "M3", "Historical user/item prior", history_candidates
     )
     selected_alpha = float(locked["M3"].outcome.parameters["history_alpha"])
-    train_h, validation_h, test_h = history_cache[selected_alpha]
+    train_h, validation_h, test_h, _ = _history_frames(
+        train,
+        validation,
+        test,
+        alpha=selected_alpha,
+        protocol="stratified_random",
+        seed=config.seed,
+        oof_folds=3 if config.is_smoke else 5,
+    )
     locked["M8"] = tune(
         "M8",
         "Enhanced personalized logistic regression",
@@ -1307,21 +1323,28 @@ def _run_text_experiments(
             )
         )
 
-    # Add the deployable structured comparator evaluated on these identical
-    # rows; every temporal test row has a text string (possibly empty).
-    comparator = primary_models["M6"]
+    # Add the validation-selected best deployable comparator on these
+    # identical rows; every temporal test row has a text string (possibly
+    # empty).  Its identity is selected without consulting test performance.
+    comparator_source_id = max(
+        primary_models,
+        key=lambda key: primary_models[key].validation_record["macro_f1"],
+    )
+    comparator = primary_models[comparator_source_id]
     validation_rows.append(
         {
             **comparator.validation_record,
             "model_id": "PRE_RENTAL_COMPARATOR",
-            "model_name": "Weighted structured pre-rental comparator",
+            "model_name": f"Best pre-rental comparator ({comparator.model_name})",
+            "comparator_source_model_id": comparator_source_id,
         }
     )
     test_rows.append(
         {
             **(comparator.test_record or {}),
             "model_id": "PRE_RENTAL_COMPARATOR",
-            "model_name": "Weighted structured pre-rental comparator",
+            "model_name": f"Best pre-rental comparator ({comparator.model_name})",
+            "comparator_source_model_id": comparator_source_id,
         }
     )
     return pd.DataFrame(validation_rows), pd.DataFrame(test_rows), locked
@@ -1361,13 +1384,19 @@ def _cold_start_analysis(
     )
     y_test = test["target"].to_numpy(dtype=int)
     rows: list[dict[str, Any]] = []
+    support_order = ["unseen", "seen_1_2", "seen_3_5", "seen_6_plus"]
+    joint_order = [
+        "unseen_user_unseen_item",
+        "unseen_user_seen_item",
+        "seen_user_unseen_item",
+        "seen_user_seen_item",
+    ]
     group_sets = {
-        "user_history": np.asarray(user_groups),
-        "item_history": np.asarray(item_groups),
-        "joint_history": np.asarray(joint_groups),
+        "user_history": (np.asarray(user_groups), support_order),
+        "item_history": (np.asarray(item_groups), support_order),
+        "joint_history": (np.asarray(joint_groups), joint_order),
     }
-    for group_type, group_values in group_sets.items():
-        ordered = pd.Series(group_values).drop_duplicates().tolist()
+    for group_type, (group_values, ordered) in group_sets.items():
         for group in ordered:
             mask = group_values == group
             if not np.any(mask):
@@ -1398,7 +1427,10 @@ def _cold_start_analysis(
                         "fit_count": int(class_counts[1]),
                         "large_count": int(class_counts[2]),
                         "all_classes_present": bool(np.all(class_counts > 0)),
-                        "adequate_support": bool(mask.sum() >= 100 and np.all(class_counts > 0)),
+                        "minimum_class_count": int(class_counts.min()),
+                        "adequate_support": bool(
+                            mask.sum() >= 100 and np.all(class_counts >= 20)
+                        ),
                         **metrics,
                     }
                 )
@@ -1692,6 +1724,7 @@ def _uncertainty_and_abstention(
         (validation_curve["coverage"] >= 0.50)
         & (validation_curve["minority_coverage"] >= 0.40)
     ]
+    constraints_satisfied = not eligible.empty
     if eligible.empty:
         eligible = validation_curve
     selected_row = eligible.sort_values(
@@ -1728,7 +1761,10 @@ def _uncertainty_and_abstention(
         "selection_rule": (
             "highest validation accuracy with overall coverage >= 0.50 and "
             "minority coverage >= 0.40; ties macro-F1 then threshold"
+            if constraints_satisfied
+            else "fallback: highest validation accuracy over the predefined threshold grid; ties macro-F1 then threshold"
         ),
+        "coverage_constraints_satisfied": constraints_satisfied,
         "selected_threshold": selected_threshold,
         "validation": selected_row.to_dict(),
         "test": test_selected.to_dict(),
@@ -1938,22 +1974,73 @@ def _hypothesis_findings(
     majority = temporal.loc["M0"]
     weighted = temporal.loc["M6"]
     personalized = temporal.loc["M8"]
-    pre_comparator = text_test.set_index("model_id").loc["PRE_RENTAL_COMPARATOR"]
-    retrospective_ids = [key for key in text_models]
-    retrospective_rows = text_test.loc[text_test["model_id"].isin(retrospective_ids)]
-    best_retrospective = retrospective_rows.loc[retrospective_rows["macro_f1"].idxmax()]
+    text_by_model = text_test.set_index("model_id")
+    pre_comparator = text_by_model.loc["PRE_RENTAL_COMPARATOR"]
+    best_retrospective_id = max(
+        text_models,
+        key=lambda key: text_models[key].validation_record["macro_f1"],
+    )
+    best_retrospective = text_by_model.loc[best_retrospective_id]
 
-    user_cold = cold_start.loc[
-        (cold_start["group_type"] == "user_history") & (cold_start["model_id"] == "M8")
-    ].set_index("group")
-    sparse_user_f1 = float(user_cold.loc["unseen", "macro_f1"])
-    rich_user_f1 = float(user_cold.loc["seen_6_plus", "macro_f1"])
-    if rich_user_f1 > sparse_user_f1:
-        h3_status = "supported_by_observed_strata"
-    elif rich_user_f1 < sparse_user_f1:
-        h3_status = "contradicted_by_observed_strata"
+    def cold_comparison(
+        group_type: str, low_group: str, high_group: str
+    ) -> dict[str, Any]:
+        subset = cold_start.loc[
+            (cold_start["group_type"] == group_type)
+            & (cold_start["model_id"] == "M8")
+        ].set_index("group")
+        if low_group not in subset.index or high_group not in subset.index:
+            return {
+                "status": "inconclusive_missing_stratum",
+                "low_history_group": low_group,
+                "high_history_group": high_group,
+            }
+        low = subset.loc[low_group]
+        high = subset.loc[high_group]
+        adequate = bool(low["adequate_support"] and high["adequate_support"])
+        delta = float(high["macro_f1"] - low["macro_f1"])
+        if not adequate:
+            status = "inconclusive_insufficient_stratum_support"
+        elif delta > 0:
+            status = "supported_by_observed_strata"
+        elif delta < 0:
+            status = "contradicted_by_observed_strata"
+        else:
+            status = "inconclusive_equal_performance"
+        return {
+            "status": status,
+            "low_history_group": low_group,
+            "high_history_group": high_group,
+            "low_history_n": int(low["n_samples"]),
+            "high_history_n": int(high["n_samples"]),
+            "low_history_minimum_class_count": int(low["minimum_class_count"]),
+            "high_history_minimum_class_count": int(high["minimum_class_count"]),
+            "low_history_macro_f1": float(low["macro_f1"]),
+            "high_history_macro_f1": float(high["macro_f1"]),
+            "high_minus_low_macro_f1": delta,
+            "comparison_strata_have_adequate_support": adequate,
+        }
+
+    user_cold_comparison = cold_comparison(
+        "user_history", "unseen", "seen_6_plus"
+    )
+    item_cold_comparison = cold_comparison(
+        "item_history", "unseen", "seen_6_plus"
+    )
+    joint_cold_comparison = cold_comparison(
+        "joint_history", "unseen_user_unseen_item", "seen_user_seen_item"
+    )
+    core_h3_statuses = {
+        user_cold_comparison["status"], item_cold_comparison["status"]
+    }
+    if core_h3_statuses == {"supported_by_observed_strata"}:
+        h3_status = "supported_for_user_and_item_history"
+    elif core_h3_statuses == {"contradicted_by_observed_strata"}:
+        h3_status = "contradicted_for_user_and_item_history"
+    elif any(status.startswith("inconclusive") for status in core_h3_statuses):
+        h3_status = "inconclusive_or_partial_evidence"
     else:
-        h3_status = "inconclusive"
+        h3_status = "mixed_user_item_evidence"
 
     paired_low = float(paired_bootstrap["macro_f1_delta_ci_lower"])
     paired_high = float(paired_bootstrap["macro_f1_delta_ci_upper"])
@@ -1968,12 +2055,53 @@ def _hypothesis_findings(
         primary_models,
         key=lambda key: primary_models[key].validation_record["macro_f1"],
     )
-    nonlinear_or_ordinal_best = max(
-        ["M4", "M9"], key=lambda key: temporal.loc[key, "macro_f1"]
+    # H5 uses matched feature/weight comparisons: ordinal ridge vs ordinary
+    # logistic on base structured inputs, and HGB vs weighted logistic on the
+    # same full structured+history inputs.  This avoids attributing a feature
+    # or class-weight change to model nonlinearity.
+    ordinal_test_delta = float(
+        temporal.loc["M4", "macro_f1"] - temporal.loc["M5", "macro_f1"]
     )
-    h5_delta = float(
-        temporal.loc[nonlinear_or_ordinal_best, "macro_f1"] - temporal.loc["M5", "macro_f1"]
+    nonlinear_test_delta = float(
+        temporal.loc["M9", "macro_f1"] - temporal.loc["M8", "macro_f1"]
     )
+    ordinal_validation_delta = float(
+        primary_models["M4"].validation_record["macro_f1"]
+        - primary_models["M5"].validation_record["macro_f1"]
+    )
+    nonlinear_validation_delta = float(
+        primary_models["M9"].validation_record["macro_f1"]
+        - primary_models["M8"].validation_record["macro_f1"]
+    )
+    text_matched_test_delta = float(
+        text_by_model.loc["M13", "macro_f1"] - temporal.loc["M5", "macro_f1"]
+    )
+    text_matched_validation_delta = float(
+        text_models["M13"].validation_record["macro_f1"]
+        - primary_models["M5"].validation_record["macro_f1"]
+    )
+    rating_balanced_test_delta = float(
+        text_by_model.loc["RATING", "macro_f1"] - temporal.loc["M6", "macro_f1"]
+    )
+    rating_balanced_validation_delta = float(
+        text_models["RATING"].validation_record["macro_f1"]
+        - primary_models["M6"].validation_record["macro_f1"]
+    )
+    hybrid_rating_test_delta = float(
+        text_by_model.loc["M13R", "macro_f1"] - text_by_model.loc["M13", "macro_f1"]
+    )
+    hybrid_rating_validation_delta = float(
+        text_models["M13R"].validation_record["macro_f1"]
+        - text_models["M13"].validation_record["macro_f1"]
+    )
+    h4_text_supported = text_matched_test_delta > 0
+    h4_rating_supported = rating_balanced_test_delta > 0 or hybrid_rating_test_delta > 0
+    if h4_text_supported and h4_rating_supported:
+        h4_status = "supported_for_text_and_rating_in_matched_comparisons"
+    elif h4_text_supported or h4_rating_supported:
+        h4_status = "partially_supported_in_matched_comparisons"
+    else:
+        h4_status = "not_supported_in_matched_comparisons"
     return {
         "best_pre_rental_model": {
             "selection_basis": "highest chronological validation macro_f1",
@@ -1986,9 +2114,12 @@ def _hypothesis_findings(
             "test_accuracy": float(temporal.loc[best_primary_id, "accuracy"]),
         },
         "best_retrospective_model": {
-            "selection_note": "test summary shown after validation-selected configurations; retrospective only",
-            "model_id": str(best_retrospective["model_id"]),
+            "selection_basis": "highest chronological validation macro_f1; retrospective only",
+            "model_id": best_retrospective_id,
             "model_name": str(best_retrospective["model_name"]),
+            "validation_macro_f1": float(
+                text_models[best_retrospective_id].validation_record["macro_f1"]
+            ),
             "test_macro_f1": float(best_retrospective["macro_f1"]),
             "test_accuracy": float(best_retrospective["accuracy"]),
         },
@@ -2015,25 +2146,67 @@ def _hypothesis_findings(
         },
         "H3": {
             "status": h3_status,
-            "personalized_unseen_user_macro_f1": sparse_user_f1,
-            "personalized_6_plus_user_macro_f1": rich_user_f1,
-            "note": "descriptive supported strata; no causal interpretation",
+            "user_history_comparison": user_cold_comparison,
+            "item_history_comparison": item_cold_comparison,
+            "joint_history_comparison": joint_cold_comparison,
+            "adequate_support_rule": "n >= 100 and at least 20 examples from every class",
+            "note": "descriptive strata; no causal interpretation",
         },
         "H4": {
-            "status": (
-                "supported"
-                if best_retrospective["macro_f1"] > pre_comparator["macro_f1"]
-                else "not_supported"
-            ),
-            "best_retrospective_minus_pre_rental_macro_f1": float(
+            "status": h4_status,
+            "operational_best_retrospective_minus_best_pre_rental_test_macro_f1": float(
                 best_retrospective["macro_f1"] - pre_comparator["macro_f1"]
+            ),
+            "matched_structured_plus_text_M13_minus_structured_M5_validation_macro_f1": (
+                text_matched_validation_delta
+            ),
+            "matched_structured_plus_text_M13_minus_structured_M5_test_macro_f1": (
+                text_matched_test_delta
+            ),
+            "matched_balanced_rating_RATING_minus_M6_validation_macro_f1": (
+                rating_balanced_validation_delta
+            ),
+            "matched_balanced_rating_RATING_minus_M6_test_macro_f1": (
+                rating_balanced_test_delta
+            ),
+            "matched_hybrid_rating_M13R_minus_M13_validation_macro_f1": (
+                hybrid_rating_validation_delta
+            ),
+            "matched_hybrid_rating_M13R_minus_M13_test_macro_f1": (
+                hybrid_rating_test_delta
+            ),
+            "masked_M12_minus_unmasked_M12_validation_macro_f1": float(
+                text_models["M12_MASKED"].validation_record["macro_f1"]
+                - text_models["M12"].validation_record["macro_f1"]
+            ),
+            "masked_M12_minus_unmasked_M12_test_macro_f1": float(
+                text_by_model.loc["M12_MASKED", "macro_f1"]
+                - text_by_model.loc["M12", "macro_f1"]
             ),
             "availability": "review text and current rating are post-rental only",
         },
         "H5": {
-            "status": "supported" if h5_delta > 0 else "not_supported",
-            "best_ordinal_or_nonlinear_model": nonlinear_or_ordinal_best,
-            "macro_f1_delta_vs_unweighted_logistic": h5_delta,
+            "status": (
+                "descriptive_gain_for_at_least_one_matched_comparison"
+                if ordinal_test_delta > 0 or nonlinear_test_delta > 0
+                else "no_descriptive_gain_in_matched_comparisons"
+            ),
+            "ordinal_M4_minus_unweighted_logistic_M5_validation_macro_f1": (
+                ordinal_validation_delta
+            ),
+            "ordinal_M4_minus_unweighted_logistic_M5_test_macro_f1": (
+                ordinal_test_delta
+            ),
+            "nonlinear_M9_minus_personalized_logistic_M8_validation_macro_f1": (
+                nonlinear_validation_delta
+            ),
+            "nonlinear_M9_minus_personalized_logistic_M8_test_macro_f1": (
+                nonlinear_test_delta
+            ),
+            "comparison_note": (
+                "M4/M5 share base structured features and unweighted learning; "
+                "M9/M8 share full history features and balanced learning."
+            ),
         },
     }
 
@@ -2050,6 +2223,45 @@ def _git_revision() -> str | None:
     except (OSError, subprocess.CalledProcessError):
         return None
     return result.stdout.strip() or None
+
+
+def _git_worktree_state() -> dict[str, Any]:
+    """Return a reproducibility-safe summary without exposing file contents."""
+
+    try:
+        result = subprocess.run(
+            ["git", "status", "--short", "--untracked-files=all"],
+            cwd=PROJECT_ROOT,
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+    except (OSError, subprocess.CalledProcessError):
+        return {"available": False, "dirty": None, "entries": []}
+    entries = [line for line in result.stdout.splitlines() if line.strip()]
+    return {"available": True, "dirty": bool(entries), "entries": entries}
+
+
+def _experiment_source_fingerprint() -> dict[str, Any]:
+    """Hash experiment source/config files so a dirty run remains identifiable."""
+
+    paths = sorted((PROJECT_ROOT / "src").glob("*.py")) + [
+        PROJECT_ROOT / "scripts" / "run_experiments.py",
+        PROJECT_ROOT / "requirements.txt",
+        PROJECT_ROOT / "pyproject.toml",
+    ]
+    digest = hashlib.sha256()
+    relative_paths: list[str] = []
+    for path in paths:
+        if not path.is_file():
+            continue
+        relative = str(path.relative_to(PROJECT_ROOT))
+        relative_paths.append(relative)
+        digest.update(relative.encode("utf-8"))
+        digest.update(b"\0")
+        digest.update(path.read_bytes())
+        digest.update(b"\0")
+    return {"sha256": digest.hexdigest(), "files": relative_paths}
 
 
 def _dependency_versions() -> dict[str, str | None]:
@@ -2080,6 +2292,8 @@ def run_experiments(config: RunConfig | None = None) -> dict[str, Any]:
     config = config or RunConfig()
     run_started = datetime.now(timezone.utc)
     wall_start = time.perf_counter()
+    stage_started = wall_start
+    stage_times: dict[str, float] = {}
     validate_gzip(DATA_PATH)
     checksum = file_sha256(DATA_PATH)
     if checksum != EXPECTED_DATA_SHA256:
@@ -2095,22 +2309,62 @@ def run_experiments(config: RunConfig | None = None) -> dict[str, Any]:
 
     raw, load_report = load_jsonl_gzip(DATA_PATH)
     deduplicated, duplicate_report = remove_exact_duplicates(raw)
+    # The canonical JSON signature is required only for exact deduplication
+    # and is the single largest object column.  Release it before cleaning.
+    raw.drop(columns=["_record_signature"], inplace=True)
+    deduplicated.drop(columns=["_record_signature"], inplace=True)
+    raw_row_count = int(len(raw))
+    deduplicated_row_count = int(len(deduplicated))
+    source_column_count = sum(
+        not column.startswith("_") for column in load_report["columns"]
+    )
     clean, cleaning_report = clean_dataframe(deduplicated)
     eligible_full = eligible_modeling_rows(clean, require_date=True)
     full_dataset_summary = summarize_dataset(raw, eligible_full)
-    frame = (
+    active_eda_frame = (
         _smoke_population(eligible_full, config.smoke_rows, config.seed)
         if config.is_smoke
         else eligible_full
     )
 
     eda_outputs = generate_eda_artifacts(
-        raw if not config.is_smoke else raw.loc[raw.index.intersection(frame.index)],
-        frame,
+        raw
+        if not config.is_smoke
+        else raw.loc[raw.index.intersection(active_eda_frame.index)],
+        active_eda_frame,
         metrics_dir,
         figures_dir,
         minimum_category_support=100 if config.is_smoke else 500,
     )
+
+    # After EDA, keep only columns consumed by splitting, structured models,
+    # history diagnostics, and retrospective text/rating models.  Raw audit
+    # fields remain documented in the generated dataset tables, but retaining
+    # them through every split would multiply several hundred MiB of strings.
+    modeling_columns = list(
+        dict.fromkeys(
+            [
+                "user_id",
+                "item_id",
+                "review_datetime",
+                "target",
+                *NUMERIC_BASE_FEATURES,
+                *CATEGORICAL_BASE_FEATURES,
+                "rating_num",
+                "combined_review_text",
+            ]
+        )
+    )
+    missing_modeling_columns = sorted(
+        set(modeling_columns) - set(active_eda_frame.columns)
+    )
+    if missing_modeling_columns:
+        raise KeyError(
+            f"Modeling allowlist is missing columns: {missing_modeling_columns}"
+        )
+    frame = active_eda_frame.loc[:, modeling_columns].copy()
+    del raw, deduplicated, clean, eligible_full, active_eda_frame
+    gc.collect()
 
     temporal_split = chronological_split(
         frame,
@@ -2131,7 +2385,11 @@ def run_experiments(config: RunConfig | None = None) -> dict[str, Any]:
     temporal_train = temporal_split.subset(frame, "train")
     temporal_validation = temporal_split.subset(frame, "validation")
     temporal_test = temporal_split.subset(frame, "test")
+    stage_times["data_cleaning_eda_and_splitting_seconds"] = (
+        time.perf_counter() - stage_started
+    )
 
+    stage_started = time.perf_counter()
     (
         primary_models,
         temporal_validation_metrics,
@@ -2146,7 +2404,11 @@ def run_experiments(config: RunConfig | None = None) -> dict[str, Any]:
         config=config,
         run_id=run_id,
     )
+    stage_times["chronological_primary_models_seconds"] = (
+        time.perf_counter() - stage_started
+    )
     train_history, validation_history, test_history = history_frames
+    stage_started = time.perf_counter()
     feature_ablation = _run_feature_ablation(
         train_history,
         validation_history,
@@ -2155,12 +2417,16 @@ def run_experiments(config: RunConfig | None = None) -> dict[str, Any]:
         config=config,
         run_id=run_id,
     )
+    stage_times["feature_ablation_seconds"] = time.perf_counter() - stage_started
+    stage_started = time.perf_counter()
     (
         random_validation_metrics,
         random_test_metrics,
         random_models,
         random_history_alpha,
     ) = _run_random_diagnostic(frame, random_split, config=config, run_id=run_id)
+    stage_times["random_protocol_seconds"] = time.perf_counter() - stage_started
+    stage_started = time.perf_counter()
     text_validation_metrics, text_test_metrics, text_models = _run_text_experiments(
         temporal_train,
         temporal_validation,
@@ -2169,6 +2435,10 @@ def run_experiments(config: RunConfig | None = None) -> dict[str, Any]:
         config=config,
         run_id=run_id,
     )
+    stage_times["retrospective_text_and_rating_seconds"] = (
+        time.perf_counter() - stage_started
+    )
+    stage_started = time.perf_counter()
     cold_start = _cold_start_analysis(
         temporal_train, temporal_test, primary_models, run_id=run_id
     )
@@ -2190,7 +2460,11 @@ def run_experiments(config: RunConfig | None = None) -> dict[str, Any]:
             metrics_dir=metrics_dir,
         )
     )
+    stage_times["diagnostics_uncertainty_and_abstention_seconds"] = (
+        time.perf_counter() - stage_started
+    )
 
+    stage_started = time.perf_counter()
     tables = {
         "temporal_validation_metrics": temporal_validation_metrics,
         "temporal_test_metrics": temporal_test_metrics,
@@ -2256,24 +2530,38 @@ def run_experiments(config: RunConfig | None = None) -> dict[str, Any]:
     selected_path = metrics_dir / "selected_hyperparameters.json"
     _write_json(selected_path, selected_hyperparameters)
 
+    stage_times["artifact_serialization_and_plotting_seconds"] = (
+        time.perf_counter() - stage_started
+    )
     total_runtime = time.perf_counter() - wall_start
     status = "SMOKE_TEST_PASSED" if config.is_smoke else "FULL_RUN_PASSED"
+    manifest_path = base_dir / "run_manifest.json"
+    # Enumerate the generated directories after all writers finish so
+    # auxiliary tables (for example, confusion matrices) cannot be omitted.
     artifact_paths = sorted(
         {
-            *table_paths.values(),
-            *eda_outputs["tables"],
-            *eda_outputs["figures"],
-            *research_figures,
-            *error_artifacts.values(),
-            str(findings_path),
-            str(selected_path),
-            str(metrics_dir / "split_summary.json"),
-            str(metrics_dir / "bootstrap_intervals.csv"),
-            str(metrics_dir / "paired_bootstrap.json"),
-            str(metrics_dir / "abstention_curve.csv"),
-            str(metrics_dir / "abstention_summary.json"),
+            str(manifest_path),
+            *(
+                str(path)
+                for directory in (metrics_dir, figures_dir)
+                for path in directory.rglob("*")
+                if path.is_file()
+            ),
         }
     )
+    effective_settings = {
+        "history_oof_folds": 3 if config.is_smoke else 5,
+        "text_max_features": (
+            min(config.text_max_features, 8_000)
+            if config.is_smoke
+            else config.text_max_features
+        ),
+        "text_min_df": 2 if config.is_smoke else config.text_min_df,
+        "hgb_max_iter": 40 if config.is_smoke else config.hgb_max_iter,
+        "bootstrap_replicates": (
+            100 if config.is_smoke else config.bootstrap_replicates
+        ),
+    }
     manifest = {
         "run_id": run_id,
         "timestamp_started_utc": run_started.isoformat(),
@@ -2284,8 +2572,11 @@ def run_experiments(config: RunConfig | None = None) -> dict[str, Any]:
             "path": str(DATA_PATH.relative_to(PROJECT_ROOT)),
             "bytes": DATA_PATH.stat().st_size,
             "sha256": checksum,
-            "dimensions_raw": [int(len(raw)), 15],
-            "dimensions_after_exact_deduplication": [int(len(eligible_full)), 15],
+            "dimensions_raw": [raw_row_count, source_column_count],
+            "dimensions_after_exact_deduplication": [
+                deduplicated_row_count,
+                source_column_count,
+            ],
             "active_run_rows": int(len(frame)),
             "load_report": load_report,
             "duplicate_report": duplicate_report,
@@ -2294,6 +2585,7 @@ def run_experiments(config: RunConfig | None = None) -> dict[str, Any]:
         },
         "random_seed": config.seed,
         "configuration": config.to_dict(),
+        "effective_runtime_settings": effective_settings,
         "splits": split_payload,
         "selected_hyperparameters": selected_hyperparameters,
         "best_pre_rental_model_id": best_id,
@@ -2301,7 +2593,14 @@ def run_experiments(config: RunConfig | None = None) -> dict[str, Any]:
         "experiments": {
             letter: status for letter in list("ABCDEFGHIJ")
         },
-        "execution_times": {"total_experiment_seconds": total_runtime},
+        "execution_times": {
+            "total_experiment_seconds": total_runtime,
+            **stage_times,
+            "timing_scope_note": (
+                "Per-model fit/inference times include estimator pipelines; "
+                "external historical feature construction is included in stage runtimes."
+            ),
+        },
         "python": {
             "version": platform.python_version(),
             "implementation": platform.python_implementation(),
@@ -2309,6 +2608,8 @@ def run_experiments(config: RunConfig | None = None) -> dict[str, Any]:
         },
         "dependencies": _dependency_versions(),
         "git_revision": _git_revision(),
+        "git_worktree": _git_worktree_state(),
+        "experiment_source_fingerprint": _experiment_source_fingerprint(),
         "artifacts": [
             str(Path(path).relative_to(PROJECT_ROOT))
             if Path(path).is_absolute()
@@ -2327,6 +2628,5 @@ def run_experiments(config: RunConfig | None = None) -> dict[str, Any]:
         ]
         + (["smoke run uses a deterministic real-data sample; not final results"] if config.is_smoke else []),
     }
-    manifest_path = base_dir / "run_manifest.json"
     _write_json(manifest_path, manifest)
     return manifest

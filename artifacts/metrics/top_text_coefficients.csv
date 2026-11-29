@@ -1,0 +1,91 @@
+class,direction,rank,feature,coefficient
+small,negative,1,big,-5.36973237991333
+small,negative,2,large,-4.908583164215088
+small,negative,3,the small,-4.53325080871582
+small,negative,4,true to,-4.433166027069092
+small,negative,5,loose,-3.8174664974212646
+small,negative,6,size down,-3.750882387161255
+small,negative,7,runs large,-3.451904535293579
+small,negative,8,smaller size,-3.4283738136291504
+small,negative,9,down,-3.3970894813537598
+small,negative,10,little big,-3.132617950439453
+small,negative,11,little large,-2.7932522296905518
+small,negative,12,not tight,-2.7614519596099854
+small,negative,13,not too,-2.727449893951416
+small,negative,14,runs true,-2.7220077514648438
+small,negative,15,size smaller,-2.7210419178009033
+small,positive,1,tight,9.557607650756836
+small,positive,2,small,9.230049133300781
+small,positive,3,size up,9.09160327911377
+small,positive,4,runs small,8.71218490600586
+small,positive,5,snug,6.188790798187256
+small,positive,6,bit small,5.867711544036865
+small,positive,7,little small,5.736790657043457
+small,positive,8,sized up,4.567914962768555
+small,positive,9,up,4.28779411315918
+small,positive,10,small side,3.920945644378662
+small,positive,11,sizing up,3.8269150257110596
+small,positive,12,short,3.7415785789489746
+small,positive,13,very tight,3.6802845001220703
+small,positive,14,the large,3.6022238731384277
+small,positive,15,zip,3.512119770050049
+fit,negative,1,runs,-7.441251277923584
+fit,negative,2,large,-5.881994247436523
+fit,negative,3,small,-5.082851409912109
+fit,negative,4,does run,-4.527552127838135
+fit,negative,5,runs small,-4.3725666999816895
+fit,negative,6,normally,-4.118316173553467
+fit,negative,7,ran,-4.093123435974121
+fit,negative,8,usually,-4.0872273445129395
+fit,negative,9,size down,-3.8921122550964355
+fit,negative,10,big,-3.6793694496154785
+fit,negative,11,definitely runs,-3.6155827045440674
+fit,negative,12,size,-3.4460859298706055
+fit,negative,13,typically,-3.3123788833618164
+fit,negative,14,runs large,-3.3055686950683594
+fit,negative,15,runs big,-3.067387819290161
+fit,positive,1,true to,8.930901527404785
+fit,positive,2,to size,5.4478349685668945
+fit,positive,3,true,5.362710952758789
+fit,positive,4,runs true,5.162983417510986
+fit,positive,5,perfect,2.8606832027435303
+fit,positive,6,great fit,2.249406099319458
+fit,positive,7,not too,2.2021493911743164
+fit,positive,8,ran true,2.202125072479248
+fit,positive,9,tts,2.166943311691284
+fit,positive,10,perfectly,2.046286106109619
+fit,positive,11,runs short,2.011063575744629
+fit,positive,12,runs long,1.9550968408584595
+fit,positive,13,fit great,1.951159119606018
+fit,positive,14,fits well,1.949394941329956
+fit,positive,15,dress fit,1.9346346855163574
+large,negative,1,tight,-7.289374351501465
+large,negative,2,size up,-6.334179401397705
+large,negative,3,snug,-5.183259010314941
+large,negative,4,true to,-4.497695446014404
+large,negative,5,the large,-4.440106391906738
+large,negative,6,runs small,-4.339622974395752
+large,negative,7,small,-4.147163391113281
+large,negative,8,little small,-4.014415740966797
+large,negative,9,to size,-3.792076587677002
+large,negative,10,bit small,-3.625994920730591
+large,negative,11,sizing up,-3.4441840648651123
+large,negative,12,short,-3.3928425312042236
+large,negative,13,sized up,-3.3309195041656494
+large,negative,14,up,-3.3239240646362305
+large,negative,15,more comfortable,-2.826711416244507
+large,positive,1,large,10.79076862335205
+large,positive,2,big,9.049158096313477
+large,positive,3,size down,7.643019676208496
+large,positive,4,runs large,6.757491111755371
+large,positive,5,loose,5.699949264526367
+large,positive,6,down,4.830225944519043
+large,positive,7,baggy,4.776019096374512
+large,positive,8,runs big,4.743598937988281
+large,positive,9,sizing down,4.691834926605225
+large,positive,10,runs,4.348228931427002
+large,positive,11,little large,4.287230491638184
+large,positive,12,size smaller,4.156904220581055
+large,positive,13,roomy,4.077028274536133
+large,positive,14,little big,4.0508270263671875
+large,positive,15,sized down,3.8643951416015625

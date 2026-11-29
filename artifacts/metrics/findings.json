@@ -1,0 +1,145 @@
+{
+  "H1": {
+    "majority_accuracy": 0.7291393017628759,
+    "majority_macro_f1": 0.2811183965030119,
+    "status": "supported",
+    "weighted_accuracy": 0.30660214310404427,
+    "weighted_large_recall": 0.6007214206437292,
+    "weighted_macro_f1": 0.3019283582330993,
+    "weighted_small_recall": 0.5552930056710775
+  },
+  "H2": {
+    "paired_user_cluster_ci": [
+      0.06437181601237771,
+      0.07581780576530674
+    ],
+    "personalized_minus_nonpersonalized_test_macro_f1": 0.0702868177561094,
+    "status": "supported"
+  },
+  "H3": {
+    "adequate_support_rule": "n >= 100 and at least 20 examples from every class",
+    "item_history_comparison": {
+      "comparison_strata_have_adequate_support": true,
+      "high_history_group": "seen_6_plus",
+      "high_history_macro_f1": 0.47852290931313957,
+      "high_history_minimum_class_count": 1392,
+      "high_history_n": 14067,
+      "high_minus_low_macro_f1": 0.26769886930435094,
+      "low_history_group": "unseen",
+      "low_history_macro_f1": 0.21082404000878863,
+      "low_history_minimum_class_count": 1677,
+      "low_history_n": 12300,
+      "status": "supported_by_observed_strata"
+    },
+    "joint_history_comparison": {
+      "comparison_strata_have_adequate_support": true,
+      "high_history_group": "seen_user_seen_item",
+      "high_history_macro_f1": 0.4766049606948417,
+      "high_history_minimum_class_count": 404,
+      "high_history_n": 4050,
+      "high_minus_low_macro_f1": 0.2845104713485508,
+      "low_history_group": "unseen_user_unseen_item",
+      "low_history_macro_f1": 0.1920944893462909,
+      "low_history_minimum_class_count": 1202,
+      "low_history_n": 8652,
+      "status": "supported_by_observed_strata"
+    },
+    "note": "descriptive strata; no causal interpretation",
+    "status": "mixed_user_item_evidence",
+    "user_history_comparison": {
+      "comparison_strata_have_adequate_support": true,
+      "high_history_group": "seen_6_plus",
+      "high_history_macro_f1": 0.3662432238400461,
+      "high_history_minimum_class_count": 191,
+      "high_history_n": 1549,
+      "high_minus_low_macro_f1": -0.001499392911809061,
+      "low_history_group": "unseen",
+      "low_history_macro_f1": 0.36774261675185516,
+      "low_history_minimum_class_count": 2621,
+      "low_history_n": 21232,
+      "status": "contradicted_by_observed_strata"
+    }
+  },
+  "H4": {
+    "availability": "review text and current rating are post-rental only",
+    "masked_M12_minus_unmasked_M12_test_macro_f1": -0.03809465793567324,
+    "masked_M12_minus_unmasked_M12_validation_macro_f1": -0.035355314953981254,
+    "matched_balanced_rating_RATING_minus_M6_test_macro_f1": 0.12774788231221768,
+    "matched_balanced_rating_RATING_minus_M6_validation_macro_f1": 0.137593547461827,
+    "matched_hybrid_rating_M13R_minus_M13_test_macro_f1": 0.0005294797502810589,
+    "matched_hybrid_rating_M13R_minus_M13_validation_macro_f1": -0.0019051080070779935,
+    "matched_structured_plus_text_M13_minus_structured_M5_test_macro_f1": 0.421190692715881,
+    "matched_structured_plus_text_M13_minus_structured_M5_validation_macro_f1": 0.4199160407264464,
+    "operational_best_retrospective_minus_best_pre_rental_test_macro_f1": 0.3101810389837253,
+    "status": "supported_for_text_and_rating_in_matched_comparisons"
+  },
+  "H5": {
+    "comparison_note": "M4/M5 share base structured features and unweighted learning; M9/M8 share full history features and balanced learning.",
+    "nonlinear_M9_minus_personalized_logistic_M8_test_macro_f1": 0.02311175609911853,
+    "nonlinear_M9_minus_personalized_logistic_M8_validation_macro_f1": 0.01786925890672053,
+    "ordinal_M4_minus_unweighted_logistic_M5_test_macro_f1": 0.005671981289161465,
+    "ordinal_M4_minus_unweighted_logistic_M5_validation_macro_f1": 0.001452904078958206,
+    "status": "descriptive_gain_for_at_least_one_matched_comparison"
+  },
+  "abstention": {
+    "calibration_claim": false,
+    "coverage_constraints_satisfied": true,
+    "model_id": "M9",
+    "model_name": "Histogram gradient boosting",
+    "note": "Raw confidence is diagnostic; class-weighted probabilities are not assumed calibrated.",
+    "selected_on": "validation",
+    "selected_threshold": 0.45,
+    "selection_rule": "highest validation accuracy with overall coverage >= 0.50 and minority coverage >= 0.40; ties macro-F1 then threshold",
+    "test": {
+      "accuracy": 0.4470198675496689,
+      "coverage": 0.7098513653646733,
+      "covered_recall_large": 0.7308141799766265,
+      "covered_recall_small": 0.6617647058823529,
+      "macro_f1": 0.4299892041591886,
+      "minority_accuracy": 0.6928884986830554,
+      "minority_coverage": 0.726773864216437,
+      "minority_n_retained": 5695,
+      "minority_n_total": 7836,
+      "n_abstained": 8394,
+      "n_retained": 20536,
+      "stage": "test",
+      "threshold": 0.45
+    },
+    "validation": {
+      "accuracy": 0.49861398336780044,
+      "coverage": 0.7916884383599819,
+      "covered_recall_large": 0.7256789274664833,
+      "covered_recall_small": 0.6932247746437918,
+      "macro_f1": 0.4714950036088032,
+      "minority_accuracy": 0.7080970384373031,
+      "minority_coverage": 0.8047667342799188,
+      "minority_n_retained": 6348.0,
+      "minority_n_total": 7888.0,
+      "n_abstained": 5980.0,
+      "n_retained": 22727.0,
+      "threshold": 0.45
+    }
+  },
+  "best_pre_rental_model": {
+    "model_id": "M9",
+    "model_name": "Histogram gradient boosting",
+    "selection_basis": "highest chronological validation macro_f1",
+    "test_accuracy": 0.41818181818181815,
+    "test_macro_f1": 0.39532693208832725,
+    "validation_macro_f1": 0.44739730674005634
+  },
+  "best_probability_model_for_abstention": "M9",
+  "best_retrospective_model": {
+    "model_id": "M13",
+    "model_name": "Structured plus TF-IDF (retrospective)",
+    "selection_basis": "highest chronological validation macro_f1; retrospective only",
+    "test_accuracy": 0.8338748703767715,
+    "test_macro_f1": 0.7055079710720525,
+    "validation_macro_f1": 0.7015469725612534
+  },
+  "run_id": "full-20261129T022855Z-c24b3229",
+  "selected_history_alpha": {
+    "chronological": 2.0,
+    "random": 2.0
+  }
+}

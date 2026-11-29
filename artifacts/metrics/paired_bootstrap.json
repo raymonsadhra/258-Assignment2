@@ -1,0 +1,18 @@
+{
+  "baseline_macro_f1": 0.3019283582330993,
+  "baseline_model_id": "M6",
+  "bootstrap_delta_mean": 0.07036514269289368,
+  "bootstrap_delta_std": 0.002871495144188492,
+  "candidate_macro_f1": 0.3722151759892087,
+  "candidate_model_id": "M8",
+  "ci_method": "paired_user_cluster_percentile",
+  "confidence_level": 0.95,
+  "interpretation": "candidate minus baseline",
+  "macro_f1_delta": 0.0702868177561094,
+  "macro_f1_delta_ci_lower": 0.06437181601237771,
+  "macro_f1_delta_ci_upper": 0.07581780576530674,
+  "n_bootstrap": 500,
+  "n_samples": 28930,
+  "n_user_clusters": 17889,
+  "probability_delta_positive": 1.0
+}

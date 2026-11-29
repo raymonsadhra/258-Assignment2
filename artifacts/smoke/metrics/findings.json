@@ -17,23 +17,71 @@
     "status": "supported"
   },
   "H3": {
-    "note": "descriptive supported strata; no causal interpretation",
-    "personalized_6_plus_user_macro_f1": 0.6666666666666666,
-    "personalized_unseen_user_macro_f1": 0.3397205732024647,
-    "status": "supported_by_observed_strata"
+    "adequate_support_rule": "n >= 100 and at least 20 examples from every class",
+    "item_history_comparison": {
+      "comparison_strata_have_adequate_support": true,
+      "high_history_group": "seen_6_plus",
+      "high_history_macro_f1": 0.4315289731391703,
+      "high_history_minimum_class_count": 26,
+      "high_history_n": 252,
+      "high_minus_low_macro_f1": 0.1311965894734533,
+      "low_history_group": "unseen",
+      "low_history_macro_f1": 0.300332383665717,
+      "low_history_minimum_class_count": 139,
+      "low_history_n": 1047,
+      "status": "supported_by_observed_strata"
+    },
+    "joint_history_comparison": {
+      "comparison_strata_have_adequate_support": false,
+      "high_history_group": "seen_user_seen_item",
+      "high_history_macro_f1": 0.31547619047619047,
+      "high_history_minimum_class_count": 3,
+      "high_history_n": 29,
+      "high_minus_low_macro_f1": 0.022844619352345275,
+      "low_history_group": "unseen_user_unseen_item",
+      "low_history_macro_f1": 0.2926315711238452,
+      "low_history_minimum_class_count": 126,
+      "low_history_n": 968,
+      "status": "inconclusive_insufficient_stratum_support"
+    },
+    "note": "descriptive strata; no causal interpretation",
+    "status": "inconclusive_or_partial_evidence",
+    "user_history_comparison": {
+      "comparison_strata_have_adequate_support": false,
+      "high_history_group": "seen_6_plus",
+      "high_history_macro_f1": 0.6666666666666666,
+      "high_history_minimum_class_count": 0,
+      "high_history_n": 2,
+      "high_minus_low_macro_f1": 0.32694609346420195,
+      "low_history_group": "unseen",
+      "low_history_macro_f1": 0.3397205732024647,
+      "low_history_minimum_class_count": 200,
+      "low_history_n": 1691,
+      "status": "inconclusive_insufficient_stratum_support"
+    }
   },
   "H4": {
     "availability": "review text and current rating are post-rental only",
-    "best_retrospective_minus_pre_rental_macro_f1": 0.31866111261284724,
-    "status": "supported"
+    "matched_balanced_rating_RATING_minus_M6_test_macro_f1": 0.08017539189589323,
+    "matched_balanced_rating_RATING_minus_M6_validation_macro_f1": 0.10443569157130728,
+    "matched_hybrid_rating_M13R_minus_M13_test_macro_f1": 0.042979377823005926,
+    "matched_hybrid_rating_M13R_minus_M13_validation_macro_f1": 0.04596758573577486,
+    "matched_structured_plus_text_M13_minus_structured_M5_test_macro_f1": 0.05901836295430263,
+    "matched_structured_plus_text_M13_minus_structured_M5_validation_macro_f1": 0.057646462091076156,
+    "operational_best_retrospective_minus_best_pre_rental_test_macro_f1": 0.29296212187961307,
+    "status": "supported_for_text_and_rating_in_matched_comparisons"
   },
   "H5": {
-    "best_ordinal_or_nonlinear_model": "M9",
-    "macro_f1_delta_vs_unweighted_logistic": 0.05576703792013987,
-    "status": "supported"
+    "comparison_note": "M4/M5 share base structured features and unweighted learning; M9/M8 share full history features and balanced learning.",
+    "nonlinear_M9_minus_personalized_logistic_M8_test_macro_f1": 0.0004929245513445868,
+    "nonlinear_M9_minus_personalized_logistic_M8_validation_macro_f1": 0.013355071267212582,
+    "ordinal_M4_minus_unweighted_logistic_M5_test_macro_f1": -0.005251586904455041,
+    "ordinal_M4_minus_unweighted_logistic_M5_validation_macro_f1": 0.00028578461937289745,
+    "status": "supported_for_at_least_one_matched_comparison"
   },
   "abstention": {
     "calibration_claim": false,
+    "coverage_constraints_satisfied": true,
     "model_id": "M9",
     "model_name": "Histogram gradient boosting",
     "note": "Raw confidence is diagnostic; class-weighted probabilities are not assumed calibrated.",
@@ -82,11 +130,12 @@
   "best_retrospective_model": {
     "model_id": "M11",
     "model_name": "Count logistic regression (retrospective)",
-    "selection_note": "test summary shown after validation-selected configurations; retrospective only",
+    "selection_basis": "highest chronological validation macro_f1; retrospective only",
     "test_accuracy": 0.7959977765425236,
-    "test_macro_f1": 0.6362457039691652
+    "test_macro_f1": 0.6362457039691652,
+    "validation_macro_f1": 0.6173425326144905
   },
-  "run_id": "smoke-20261128T211450Z-c24b3229",
+  "run_id": "smoke-20261129T021710Z-c24b3229",
   "selected_history_alpha": {
     "chronological": 2.0,
     "random": 2.0

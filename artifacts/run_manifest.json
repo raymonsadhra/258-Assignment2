@@ -1,0 +1,678 @@
+{
+  "artifacts": [
+    "artifacts/figures/01_fit_class_distribution.png",
+    "artifacts/figures/02_missing_values.png",
+    "artifacts/figures/03_interaction_frequency.png",
+    "artifacts/figures/04_category_frequency.png",
+    "artifacts/figures/05_fit_by_category.png",
+    "artifacts/figures/06_size_by_fit.png",
+    "artifacts/figures/07_measurements_by_fit.png",
+    "artifacts/figures/08_review_length_by_fit.png",
+    "artifacts/figures/09_rating_by_fit.png",
+    "artifacts/figures/10_yearly_volume.png",
+    "artifacts/figures/11_main_model_comparison.png",
+    "artifacts/figures/12_accuracy_vs_macro_f1.png",
+    "artifacts/figures/13_confusion_matrices.png",
+    "artifacts/figures/14_minority_precision_recall.png",
+    "artifacts/figures/15_feature_ablation.png",
+    "artifacts/figures/16_logistic_regularization.png",
+    "artifacts/figures/17_weighted_logistic_regularization.png",
+    "artifacts/figures/18_user_cold_start.png",
+    "artifacts/figures/19_item_cold_start.png",
+    "artifacts/figures/20_temporal_vs_random.png",
+    "artifacts/figures/21_bootstrap_intervals.png",
+    "artifacts/figures/22_abstention_tradeoff.png",
+    "artifacts/figures/23_confidence_bins.png",
+    "artifacts/figures/24_retrospective_text_comparison.png",
+    "artifacts/metrics/abstention_curve.csv",
+    "artifacts/metrics/abstention_summary.json",
+    "artifacts/metrics/anonymized_error_examples.csv",
+    "artifacts/metrics/bootstrap_intervals.csv",
+    "artifacts/metrics/category_counts.csv",
+    "artifacts/metrics/cold_start.csv",
+    "artifacts/metrics/confidence_bins.csv",
+    "artifacts/metrics/confusion_M0.csv",
+    "artifacts/metrics/confusion_M6.csv",
+    "artifacts/metrics/confusion_M8.csv",
+    "artifacts/metrics/confusion_M9.csv",
+    "artifacts/metrics/dataset_summary.json",
+    "artifacts/metrics/error_by_category.csv",
+    "artifacts/metrics/error_by_measurement_availability.csv",
+    "artifacts/metrics/feature_ablation.csv",
+    "artifacts/metrics/findings.json",
+    "artifacts/metrics/fit_by_major_category.csv",
+    "artifacts/metrics/missingness.csv",
+    "artifacts/metrics/paired_bootstrap.json",
+    "artifacts/metrics/random_test_metrics.csv",
+    "artifacts/metrics/random_validation_metrics.csv",
+    "artifacts/metrics/rating_by_fit.csv",
+    "artifacts/metrics/regularization_sensitivity.csv",
+    "artifacts/metrics/selected_hyperparameters.json",
+    "artifacts/metrics/split_summary.json",
+    "artifacts/metrics/temporal_test_metrics.csv",
+    "artifacts/metrics/temporal_validation_metrics.csv",
+    "artifacts/metrics/text_test_metrics.csv",
+    "artifacts/metrics/text_validation_metrics.csv",
+    "artifacts/metrics/top_structured_coefficients.csv",
+    "artifacts/metrics/top_text_coefficients.csv",
+    "artifacts/metrics/yearly_volume.csv",
+    "artifacts/run_manifest.json"
+  ],
+  "best_pre_rental_model_id": "M9",
+  "best_probability_model_id": "M9",
+  "configuration": {
+    "bootstrap_replicates": 500,
+    "force": true,
+    "hgb_learning_rate_grid": [
+      0.05,
+      0.1
+    ],
+    "hgb_max_iter": 120,
+    "hgb_max_leaf_nodes_grid": [
+      15,
+      31
+    ],
+    "history_alpha_grid": [
+      2.0,
+      10.0,
+      30.0
+    ],
+    "logistic_c_grid": [
+      0.1,
+      1.0,
+      10.0
+    ],
+    "mode": "full",
+    "n_jobs": -1,
+    "random_train_fraction": 0.8,
+    "random_validation_fraction": 0.1,
+    "ridge_alpha_grid": [
+      1.0,
+      10.0,
+      100.0
+    ],
+    "seed": 42,
+    "smoke_rows": 15000,
+    "svm_c_grid": [
+      0.1,
+      1.0
+    ],
+    "temporal_train_fraction": 0.7,
+    "temporal_validation_fraction": 0.15,
+    "text_max_features": 30000,
+    "text_min_df": 5
+  },
+  "dataset": {
+    "active_run_rows": 192355,
+    "bytes": 30744190,
+    "cleaning_report": {
+      "implausible_values_set_missing": {
+        "age_num": 129,
+        "bmi": 0,
+        "rating_num": 0,
+        "size_num": 0
+      },
+      "input_rows": 192355,
+      "invalid_date_rows": 0,
+      "invalid_label_rows": 0,
+      "valid_date_rows": 192355,
+      "valid_label_rows": 192355
+    },
+    "dimensions_after_exact_deduplication": [
+      192355,
+      15
+    ],
+    "dimensions_raw": [
+      192544,
+      15
+    ],
+    "duplicate_report": {
+      "exact_duplicate_rows_removed": 189,
+      "input_rows": 192544,
+      "output_rows": 192355
+    },
+    "load_report": {
+      "columns": [
+        "fit",
+        "user_id",
+        "bust size",
+        "item_id",
+        "weight",
+        "rating",
+        "rented for",
+        "review_text",
+        "body type",
+        "review_summary",
+        "category",
+        "height",
+        "size",
+        "age",
+        "review_date",
+        "_source_row",
+        "_record_signature"
+      ],
+      "malformed_examples": [],
+      "malformed_json_rows": 0,
+      "non_object_rows": 0,
+      "path": "/Users/raymonsadhra/CSE258/Assignment2/258-Assignment2/data/renttherunway_final_data.json.gz",
+      "total_lines_read": 192544,
+      "valid_object_rows": 192544
+    },
+    "path": "data/renttherunway_final_data.json.gz",
+    "sha256": "c24b32298c8732521fa19fcd216401f609f170bbfccf3359c038f803c711c7ae",
+    "summary": {
+      "cleaned_deduplicated_rows": 192355,
+      "columns": [
+        "age",
+        "body type",
+        "bust size",
+        "category",
+        "fit",
+        "height",
+        "item_id",
+        "rating",
+        "rented for",
+        "review_date",
+        "review_summary",
+        "review_text",
+        "size",
+        "user_id",
+        "weight"
+      ],
+      "date_max": "2018-01-08",
+      "date_min": "2010-11-03",
+      "interaction_density_percent": 0.031133582317145986,
+      "interaction_sparsity_percent": 99.96886641768286,
+      "item_interactions": {
+        "max": 2240,
+        "mean": 32.88119658119658,
+        "median": 14.0,
+        "p95": 106.0,
+        "p99": 324.5500000000011,
+        "singletons": 341
+      },
+      "label_counts": {
+        "fit": 141909,
+        "large": 24699,
+        "small": 25747
+      },
+      "label_proportions": {
+        "fit": 0.7377453146525954,
+        "large": 0.12840321280964884,
+        "small": 0.1338514725377557
+      },
+      "raw_rows": 192544,
+      "repeated_pair_excess_rows": 77,
+      "review_word_count": {
+        "mean": 65.32397390242001,
+        "median": 56.0,
+        "p95": 146.0
+      },
+      "unique_items": 5850,
+      "unique_user_item_pairs": 192278,
+      "unique_users": 105571,
+      "user_interactions": {
+        "max": 435,
+        "mean": 1.8220439325193472,
+        "median": 1.0,
+        "p95": 5.0,
+        "p99": 11.0,
+        "singletons": 71863
+      }
+    }
+  },
+  "dependencies": {
+    "matplotlib": "3.10.6",
+    "nbclient": "0.10.2",
+    "nbconvert": "7.16.6",
+    "nbformat": "5.10.4",
+    "numpy": "2.2.6",
+    "pandas": "2.3.0",
+    "pytest": "9.0.3",
+    "scikit-learn": "1.9.1",
+    "scipy": "1.15.2",
+    "seaborn": "0.13.2"
+  },
+  "effective_runtime_settings": {
+    "bootstrap_replicates": 500,
+    "hgb_max_iter": 120,
+    "history_oof_folds": 5,
+    "text_max_features": 30000,
+    "text_min_df": 5
+  },
+  "execution_times": {
+    "artifact_serialization_and_plotting_seconds": 1.368034124840051,
+    "chronological_primary_models_seconds": 96.92576237535104,
+    "data_cleaning_eda_and_splitting_seconds": 12.191437124740332,
+    "diagnostics_uncertainty_and_abstention_seconds": 0.7600016249343753,
+    "feature_ablation_seconds": 84.00816445797682,
+    "random_protocol_seconds": 77.09135366603732,
+    "retrospective_text_and_rating_seconds": 211.4075654577464,
+    "timing_scope_note": "Per-model fit/inference times include estimator pipelines; external historical feature construction is included in stage runtimes.",
+    "total_experiment_seconds": 483.752345666755
+  },
+  "experiment_source_fingerprint": {
+    "files": [
+      "src/__init__.py",
+      "src/config.py",
+      "src/data.py",
+      "src/eda.py",
+      "src/evaluation.py",
+      "src/experiments.py",
+      "src/historical_features.py",
+      "src/modeling.py",
+      "src/plotting.py",
+      "src/preprocessing.py",
+      "src/splitting.py",
+      "scripts/run_experiments.py",
+      "requirements.txt",
+      "pyproject.toml"
+    ],
+    "sha256": "7539efbce18ce2cd126a5417733aabc4a02a300719654555ad78304f449c82fb"
+  },
+  "experiments": {
+    "A": "FULL_RUN_PASSED",
+    "B": "FULL_RUN_PASSED",
+    "C": "FULL_RUN_PASSED",
+    "D": "FULL_RUN_PASSED",
+    "E": "FULL_RUN_PASSED",
+    "F": "FULL_RUN_PASSED",
+    "G": "FULL_RUN_PASSED",
+    "H": "FULL_RUN_PASSED",
+    "I": "FULL_RUN_PASSED",
+    "J": "FULL_RUN_PASSED"
+  },
+  "git_revision": "4c90cb72da371ee8bc7f3d3be371edec0a34d18b",
+  "git_worktree": {
+    "available": true,
+    "dirty": true,
+    "entries": [
+      " M artifacts/smoke/figures/18_user_cold_start.png",
+      " M artifacts/smoke/figures/19_item_cold_start.png",
+      " M artifacts/smoke/figures/24_retrospective_text_comparison.png",
+      " M artifacts/smoke/metrics/abstention_summary.json",
+      " M artifacts/smoke/metrics/cold_start.csv",
+      " M artifacts/smoke/metrics/feature_ablation.csv",
+      " M artifacts/smoke/metrics/findings.json",
+      " M artifacts/smoke/metrics/random_test_metrics.csv",
+      " M artifacts/smoke/metrics/random_validation_metrics.csv",
+      " M artifacts/smoke/metrics/regularization_sensitivity.csv",
+      " M artifacts/smoke/metrics/temporal_test_metrics.csv",
+      " M artifacts/smoke/metrics/temporal_validation_metrics.csv",
+      " M artifacts/smoke/metrics/text_test_metrics.csv",
+      " M artifacts/smoke/metrics/text_validation_metrics.csv",
+      " M artifacts/smoke/run_manifest.json",
+      " M scripts/notebook_tools.py",
+      " M src/experiments.py",
+      " M src/historical_features.py",
+      " M src/plotting.py",
+      " M tests/test_notebook_tools.py",
+      "?? artifacts/figures/01_fit_class_distribution.png",
+      "?? artifacts/figures/02_missing_values.png",
+      "?? artifacts/figures/03_interaction_frequency.png",
+      "?? artifacts/figures/04_category_frequency.png",
+      "?? artifacts/figures/05_fit_by_category.png",
+      "?? artifacts/figures/06_size_by_fit.png",
+      "?? artifacts/figures/07_measurements_by_fit.png",
+      "?? artifacts/figures/08_review_length_by_fit.png",
+      "?? artifacts/figures/09_rating_by_fit.png",
+      "?? artifacts/figures/10_yearly_volume.png",
+      "?? artifacts/figures/11_main_model_comparison.png",
+      "?? artifacts/figures/12_accuracy_vs_macro_f1.png",
+      "?? artifacts/figures/13_confusion_matrices.png",
+      "?? artifacts/figures/14_minority_precision_recall.png",
+      "?? artifacts/figures/15_feature_ablation.png",
+      "?? artifacts/figures/16_logistic_regularization.png",
+      "?? artifacts/figures/17_weighted_logistic_regularization.png",
+      "?? artifacts/figures/18_user_cold_start.png",
+      "?? artifacts/figures/19_item_cold_start.png",
+      "?? artifacts/figures/20_temporal_vs_random.png",
+      "?? artifacts/figures/21_bootstrap_intervals.png",
+      "?? artifacts/figures/22_abstention_tradeoff.png",
+      "?? artifacts/figures/23_confidence_bins.png",
+      "?? artifacts/figures/24_retrospective_text_comparison.png",
+      "?? artifacts/metrics/abstention_curve.csv",
+      "?? artifacts/metrics/abstention_summary.json",
+      "?? artifacts/metrics/anonymized_error_examples.csv",
+      "?? artifacts/metrics/bootstrap_intervals.csv",
+      "?? artifacts/metrics/category_counts.csv",
+      "?? artifacts/metrics/cold_start.csv",
+      "?? artifacts/metrics/confidence_bins.csv",
+      "?? artifacts/metrics/confusion_M0.csv",
+      "?? artifacts/metrics/confusion_M6.csv",
+      "?? artifacts/metrics/confusion_M8.csv",
+      "?? artifacts/metrics/confusion_M9.csv",
+      "?? artifacts/metrics/dataset_summary.json",
+      "?? artifacts/metrics/error_by_category.csv",
+      "?? artifacts/metrics/error_by_measurement_availability.csv",
+      "?? artifacts/metrics/feature_ablation.csv",
+      "?? artifacts/metrics/findings.json",
+      "?? artifacts/metrics/fit_by_major_category.csv",
+      "?? artifacts/metrics/missingness.csv",
+      "?? artifacts/metrics/paired_bootstrap.json",
+      "?? artifacts/metrics/random_test_metrics.csv",
+      "?? artifacts/metrics/random_validation_metrics.csv",
+      "?? artifacts/metrics/rating_by_fit.csv",
+      "?? artifacts/metrics/regularization_sensitivity.csv",
+      "?? artifacts/metrics/selected_hyperparameters.json",
+      "?? artifacts/metrics/split_summary.json",
+      "?? artifacts/metrics/temporal_test_metrics.csv",
+      "?? artifacts/metrics/temporal_validation_metrics.csv",
+      "?? artifacts/metrics/text_test_metrics.csv",
+      "?? artifacts/metrics/text_validation_metrics.csv",
+      "?? artifacts/metrics/top_structured_coefficients.csv",
+      "?? artifacts/metrics/top_text_coefficients.csv",
+      "?? artifacts/metrics/yearly_volume.csv",
+      "?? artifacts/run_manifest.json",
+      "?? tests/test_experiments.py"
+    ]
+  },
+  "known_warnings": [
+    "review_date is a proxy for feedback availability, not transaction time",
+    "profile measurements may have been recorded retrospectively",
+    "class-weighted model probabilities are not assumed calibrated",
+    "text/rating models are retrospective and unavailable pre-rental"
+  ],
+  "mode": "full",
+  "notebook": {
+    "execution_status": "NOT_STARTED",
+    "html_export_status": "NOT_STARTED"
+  },
+  "python": {
+    "implementation": "CPython",
+    "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+    "version": "3.13.1"
+  },
+  "random_seed": 42,
+  "run_id": "full-20261129T022855Z-c24b3229",
+  "selected_hyperparameters": {
+    "chronological": {
+      "M0": {},
+      "M1": {
+        "seed": 42
+      },
+      "M2": {
+        "alpha": 10.0
+      },
+      "M3": {
+        "history_alpha": 2.0,
+        "support_scale": 2.0
+      },
+      "M4": {
+        "alpha": 1.0,
+        "cutoffs": [
+          0.6,
+          1.4
+        ]
+      },
+      "M5": {
+        "C": 0.1
+      },
+      "M6": {
+        "C": 0.1,
+        "class_weight": "balanced"
+      },
+      "M7": {
+        "C": 1.0,
+        "class_weight": "balanced"
+      },
+      "M8": {
+        "C": 10.0,
+        "class_weight": "balanced",
+        "history_alpha": 2.0
+      },
+      "M9": {
+        "class_weight": "balanced",
+        "history_alpha": 2.0,
+        "learning_rate": 0.1,
+        "max_iter": 120,
+        "max_leaf_nodes": 31
+      }
+    },
+    "random": {
+      "M0": {},
+      "M3": {
+        "history_alpha": 2.0
+      },
+      "M5": {
+        "C": 1.0
+      },
+      "M6": {
+        "C": 1.0
+      },
+      "M8": {
+        "C": 0.1,
+        "history_alpha": 2.0
+      }
+    },
+    "retrospective": {
+      "M10": {
+        "alpha": 1.0,
+        "max_features": 30000,
+        "min_df": 5
+      },
+      "M11": {
+        "C": 0.1,
+        "max_features": 30000,
+        "min_df": 5
+      },
+      "M12": {
+        "C": 1.0,
+        "max_features": 30000,
+        "min_df": 5,
+        "ngram_range": [
+          1,
+          2
+        ]
+      },
+      "M12_MASKED": {
+        "C": 1.0,
+        "mask": "predefined_fit_phrases",
+        "ngram_range": [
+          1,
+          2
+        ]
+      },
+      "M13": {
+        "C": 1.0,
+        "include_rating": false,
+        "max_features": 30000
+      },
+      "M13R": {
+        "C": 1.0,
+        "include_rating": true,
+        "max_features": 30000
+      },
+      "RATING": {
+        "C": 0.1,
+        "class_weight": "balanced",
+        "include_rating": true
+      }
+    }
+  },
+  "splits": {
+    "chronological": {
+      "class_distribution": {
+        "test": {
+          "counts": {
+            "0": 4232,
+            "1": 21094,
+            "2": 3604
+          },
+          "proportions": {
+            "0": 0.14628413411683375,
+            "1": 0.7291393017628759,
+            "2": 0.12457656412029036
+          }
+        },
+        "train": {
+          "counts": {
+            "0": 17324,
+            "1": 99996,
+            "2": 17398
+          },
+          "proportions": {
+            "0": 0.12859454564349232,
+            "1": 0.7422616131474636,
+            "2": 0.12914384120904407
+          }
+        },
+        "validation": {
+          "counts": {
+            "0": 4191,
+            "1": 20819,
+            "2": 3697
+          },
+          "proportions": {
+            "0": 0.14599226669453444,
+            "1": 0.7252238130072804,
+            "2": 0.1287839202981851
+          }
+        }
+      },
+      "date_ranges": {
+        "test": {
+          "max": "2018-01-08T00:00:00",
+          "min": "2017-08-30T00:00:00"
+        },
+        "train": {
+          "max": "2017-03-27T00:00:00",
+          "min": "2010-11-03T00:00:00"
+        },
+        "validation": {
+          "max": "2017-08-29T00:00:00",
+          "min": "2017-03-28T00:00:00"
+        }
+      },
+      "fractions": {
+        "test": 0.150399001845546,
+        "train": 0.7003613111174651,
+        "validation": 0.1492396870369889
+      },
+      "overlap_with_train": {
+        "test": {
+          "item_overlap_unique_count": 2842,
+          "item_overlap_unique_fraction": 0.5538881309686221,
+          "item_seen_row_fraction": 0.5748358105772554,
+          "pair_overlap_unique_count": 0,
+          "pair_overlap_unique_fraction": 0.0,
+          "pair_seen_row_fraction": 0.0,
+          "user_overlap_unique_count": 4182,
+          "user_overlap_unique_fraction": 0.23377494549723293,
+          "user_seen_row_fraction": 0.2660905634289665
+        },
+        "validation": {
+          "item_overlap_unique_count": 3075,
+          "item_overlap_unique_fraction": 0.7939581719597212,
+          "item_seen_row_fraction": 0.7836416205106769,
+          "pair_overlap_unique_count": 3,
+          "pair_overlap_unique_fraction": 0.0001045077684107852,
+          "pair_seen_row_fraction": 0.00010450412791305256,
+          "user_overlap_unique_count": 5185,
+          "user_overlap_unique_fraction": 0.2999016715830875,
+          "user_seen_row_fraction": 0.3710593235099453
+        }
+      },
+      "protocol": "chronological",
+      "sizes": {
+        "test": 28930,
+        "train": 134718,
+        "validation": 28707
+      },
+      "total_rows": 192355
+    },
+    "stratified_random": {
+      "class_distribution": {
+        "test": {
+          "counts": {
+            "0": 2575,
+            "1": 14191,
+            "2": 2470
+          },
+          "proportions": {
+            "0": 0.13386358910376378,
+            "1": 0.7377313370763152,
+            "2": 0.12840507381992097
+          }
+        },
+        "train": {
+          "counts": {
+            "0": 20598,
+            "1": 113527,
+            "2": 19759
+          },
+          "proportions": {
+            "0": 0.13385407189831303,
+            "1": 0.7377440149723168,
+            "2": 0.1284019131293702
+          }
+        },
+        "validation": {
+          "counts": {
+            "0": 2574,
+            "1": 14191,
+            "2": 2470
+          },
+          "proportions": {
+            "0": 0.1338185599168183,
+            "1": 0.737769690668053,
+            "2": 0.12841174941512867
+          }
+        }
+      },
+      "date_ranges": {
+        "test": {
+          "max": "2018-01-08T00:00:00",
+          "min": "2010-11-03T00:00:00"
+        },
+        "train": {
+          "max": "2018-01-07T00:00:00",
+          "min": "2011-02-14T00:00:00"
+        },
+        "validation": {
+          "max": "2018-01-05T00:00:00",
+          "min": "2011-06-10T00:00:00"
+        }
+      },
+      "fractions": {
+        "test": 0.1000025993605573,
+        "train": 0.8,
+        "validation": 0.0999974006394427
+      },
+      "overlap_with_train": {
+        "test": {
+          "item_overlap_unique_count": 3921,
+          "item_overlap_unique_fraction": 0.9884043357701033,
+          "item_seen_row_fraction": 0.9973487211478478,
+          "pair_overlap_unique_count": 16,
+          "pair_overlap_unique_fraction": 0.0008317737575379496,
+          "pair_seen_row_fraction": 0.0008317737575379496,
+          "user_overlap_unique_count": 8932,
+          "user_overlap_unique_fraction": 0.5355558220410122,
+          "user_seen_row_fraction": 0.5859326263256395
+        },
+        "validation": {
+          "item_overlap_unique_count": 3911,
+          "item_overlap_unique_fraction": 0.9866296670030272,
+          "item_seen_row_fraction": 0.996828697686509,
+          "pair_overlap_unique_count": 10,
+          "pair_overlap_unique_fraction": 0.0005198856251624642,
+          "pair_seen_row_fraction": 0.0005198856251624642,
+          "user_overlap_unique_count": 8954,
+          "user_overlap_unique_fraction": 0.5358147328107234,
+          "user_seen_row_fraction": 0.5851832596828698
+        }
+      },
+      "protocol": "stratified_random",
+      "sizes": {
+        "test": 19236,
+        "train": 153884,
+        "validation": 19235
+      },
+      "total_rows": 192355
+    }
+  },
+  "status": "FULL_RUN_PASSED",
+  "timestamp_completed_utc": "2026-11-29T02:36:59.261314+00:00",
+  "timestamp_started_utc": "2026-11-29T02:28:55.506889+00:00"
+}

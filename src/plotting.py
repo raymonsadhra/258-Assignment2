@@ -547,15 +547,18 @@ def plot_cold_start_comparison(
     for model_index, model in enumerate(models):
         heights: list[float] = []
         samples: list[float] = []
+        adequate_support: list[bool] = []
         for group in groups:
             key = (group, model)
             if key in lookup.index:
                 row = lookup.loc[key]
                 heights.append(float(row[metric_column]))
                 samples.append(float(row[sample_column]))
+                adequate_support.append(bool(row.get("adequate_support", True)))
             else:
                 heights.append(float("nan"))
                 samples.append(float("nan"))
+                adequate_support.append(False)
         offsets = positions - 0.4 + width / 2.0 + model_index * width
         bars = axis.bar(
             offsets,
@@ -564,10 +567,15 @@ def plot_cold_start_comparison(
             label=str(model),
             color=_COLORS[model_index % len(_COLORS)],
         )
-        for bar, sample_count in zip(bars, samples, strict=True):
+        for bar, sample_count, is_adequate in zip(
+            bars, samples, adequate_support, strict=True
+        ):
+            if not is_adequate:
+                bar.set_hatch("///")
+                bar.set_alpha(0.45)
             if np.isfinite(sample_count) and np.isfinite(bar.get_height()):
                 axis.annotate(
-                    f"n={int(sample_count):,}",
+                    f"n={int(sample_count):,}{'' if is_adequate else '*'}",
                     (bar.get_x() + bar.get_width() / 2.0, bar.get_height()),
                     xytext=(0, 3),
                     textcoords="offset points",
@@ -581,6 +589,16 @@ def plot_cold_start_comparison(
     axis.set_title(title)
     axis.grid(axis="y", alpha=0.25)
     axis.legend(title="Model", frameon=False)
+    if "adequate_support" in frame.columns and not bool(frame["adequate_support"].all()):
+        axis.text(
+            1.0,
+            -0.28,
+            "* hatched: insufficient support for inference",
+            transform=axis.transAxes,
+            ha="right",
+            va="top",
+            fontsize=8,
+        )
     _metric_ylim(axis, frame[metric_column].to_numpy())
     return _save_and_close(fig, output_path)
 

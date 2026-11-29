@@ -31,6 +31,10 @@
     "artifacts/smoke/metrics/category_counts.csv",
     "artifacts/smoke/metrics/cold_start.csv",
     "artifacts/smoke/metrics/confidence_bins.csv",
+    "artifacts/smoke/metrics/confusion_M0.csv",
+    "artifacts/smoke/metrics/confusion_M6.csv",
+    "artifacts/smoke/metrics/confusion_M8.csv",
+    "artifacts/smoke/metrics/confusion_M9.csv",
     "artifacts/smoke/metrics/dataset_summary.json",
     "artifacts/smoke/metrics/error_by_category.csv",
     "artifacts/smoke/metrics/error_by_measurement_availability.csv",
@@ -228,8 +232,34 @@
     "scipy": "1.15.2",
     "seaborn": "0.13.2"
   },
+  "effective_runtime_settings": {
+    "bootstrap_replicates": 100,
+    "hgb_max_iter": 40,
+    "history_oof_folds": 3,
+    "text_max_features": 8000,
+    "text_min_df": 2
+  },
   "execution_times": {
-    "total_experiment_seconds": 21.639073292259127
+    "total_experiment_seconds": 21.961786624975502
+  },
+  "experiment_source_fingerprint": {
+    "files": [
+      "src/__init__.py",
+      "src/config.py",
+      "src/data.py",
+      "src/eda.py",
+      "src/evaluation.py",
+      "src/experiments.py",
+      "src/historical_features.py",
+      "src/modeling.py",
+      "src/plotting.py",
+      "src/preprocessing.py",
+      "src/splitting.py",
+      "scripts/run_experiments.py",
+      "requirements.txt",
+      "pyproject.toml"
+    ],
+    "sha256": "70d9619b933885f2ebc0a1cd4f1124f287df0af1445ca70341e0e22b7cd3d794"
   },
   "experiments": {
     "A": "SMOKE_TEST_PASSED",
@@ -243,7 +273,31 @@
     "I": "SMOKE_TEST_PASSED",
     "J": "SMOKE_TEST_PASSED"
   },
-  "git_revision": null,
+  "git_revision": "4c90cb72da371ee8bc7f3d3be371edec0a34d18b",
+  "git_worktree": {
+    "available": true,
+    "dirty": true,
+    "entries": [
+      " M artifacts/smoke/figures/18_user_cold_start.png",
+      " M artifacts/smoke/figures/19_item_cold_start.png",
+      " M artifacts/smoke/figures/24_retrospective_text_comparison.png",
+      " M artifacts/smoke/metrics/abstention_summary.json",
+      " M artifacts/smoke/metrics/cold_start.csv",
+      " M artifacts/smoke/metrics/feature_ablation.csv",
+      " M artifacts/smoke/metrics/findings.json",
+      " M artifacts/smoke/metrics/random_test_metrics.csv",
+      " M artifacts/smoke/metrics/random_validation_metrics.csv",
+      " M artifacts/smoke/metrics/regularization_sensitivity.csv",
+      " M artifacts/smoke/metrics/temporal_test_metrics.csv",
+      " M artifacts/smoke/metrics/temporal_validation_metrics.csv",
+      " M artifacts/smoke/metrics/text_test_metrics.csv",
+      " M artifacts/smoke/metrics/text_validation_metrics.csv",
+      " M src/experiments.py",
+      " M src/historical_features.py",
+      " M src/plotting.py",
+      "?? tests/test_experiments.py"
+    ]
+  },
   "known_warnings": [
     "review_date is a proxy for feedback availability, not transaction time",
     "profile measurements may have been recorded retrospectively",
@@ -262,7 +316,7 @@
     "version": "3.13.1"
   },
   "random_seed": 42,
-  "run_id": "smoke-20261128T211450Z-c24b3229",
+  "run_id": "smoke-20261129T021710Z-c24b3229",
   "selected_hyperparameters": {
     "chronological": {
       "M0": {},
@@ -548,6 +602,6 @@
     }
   },
   "status": "SMOKE_TEST_PASSED",
-  "timestamp_completed_utc": "2026-11-28T21:15:11.901987+00:00",
-  "timestamp_started_utc": "2026-11-28T21:14:50.262796+00:00"
+  "timestamp_completed_utc": "2026-11-29T02:17:32.033948+00:00",
+  "timestamp_started_utc": "2026-11-29T02:17:10.071601+00:00"
 }

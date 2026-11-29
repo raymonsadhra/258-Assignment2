@@ -378,8 +378,10 @@ class HistoricalFeatureTransformer:
         dates = _normalized_dates(frame, self.date_col)
         self._reset()
         result = pd.DataFrame(index=frame.index, columns=HISTORY_FEATURES, dtype=float)
-        for date in dates.sort_values().unique():
-            batch = frame.loc[dates == date]
+        # Grouping once avoids rescanning every row for each of the thousands
+        # of calendar dates in the full dataset. ``sort=True`` preserves the
+        # strict historical order, while each complete date remains a batch.
+        for _, batch in frame.groupby(dates, sort=True, group_keys=False):
             result.loc[batch.index, HISTORY_FEATURES] = self._transform_from_state(
                 batch, self._state
             )
@@ -547,4 +549,3 @@ def random_oof_history_features(
 # Short aliases keep notebook call sites readable without weakening the API.
 HistoryFeatureTransformer = HistoricalFeatureTransformer
 historical_prior_probabilities = combine_history_probabilities
-

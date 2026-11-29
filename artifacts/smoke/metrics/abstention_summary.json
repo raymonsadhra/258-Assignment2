@@ -1,5 +1,6 @@
 {
   "calibration_claim": false,
+  "coverage_constraints_satisfied": true,
   "model_id": "M9",
   "model_name": "Histogram gradient boosting",
   "note": "Raw confidence is diagnostic; class-weighted probabilities are not assumed calibrated.",

@@ -1,0 +1,105 @@
+{
+  "chronological": {
+    "M0": {},
+    "M1": {
+      "seed": 42
+    },
+    "M2": {
+      "alpha": 10.0
+    },
+    "M3": {
+      "history_alpha": 2.0,
+      "support_scale": 2.0
+    },
+    "M4": {
+      "alpha": 1.0,
+      "cutoffs": [
+        0.6,
+        1.4
+      ]
+    },
+    "M5": {
+      "C": 0.1
+    },
+    "M6": {
+      "C": 0.1,
+      "class_weight": "balanced"
+    },
+    "M7": {
+      "C": 1.0,
+      "class_weight": "balanced"
+    },
+    "M8": {
+      "C": 10.0,
+      "class_weight": "balanced",
+      "history_alpha": 2.0
+    },
+    "M9": {
+      "class_weight": "balanced",
+      "history_alpha": 2.0,
+      "learning_rate": 0.1,
+      "max_iter": 120,
+      "max_leaf_nodes": 31
+    }
+  },
+  "random": {
+    "M0": {},
+    "M3": {
+      "history_alpha": 2.0
+    },
+    "M5": {
+      "C": 1.0
+    },
+    "M6": {
+      "C": 1.0
+    },
+    "M8": {
+      "C": 0.1,
+      "history_alpha": 2.0
+    }
+  },
+  "retrospective": {
+    "M10": {
+      "alpha": 1.0,
+      "max_features": 30000,
+      "min_df": 5
+    },
+    "M11": {
+      "C": 0.1,
+      "max_features": 30000,
+      "min_df": 5
+    },
+    "M12": {
+      "C": 1.0,
+      "max_features": 30000,
+      "min_df": 5,
+      "ngram_range": [
+        1,
+        2
+      ]
+    },
+    "M12_MASKED": {
+      "C": 1.0,
+      "mask": "predefined_fit_phrases",
+      "ngram_range": [
+        1,
+        2
+      ]
+    },
+    "M13": {
+      "C": 1.0,
+      "include_rating": false,
+      "max_features": 30000
+    },
+    "M13R": {
+      "C": 1.0,
+      "include_rating": true,
+      "max_features": 30000
+    },
+    "RATING": {
+      "C": 0.1,
+      "class_weight": "balanced",
+      "include_rating": true
+    }
+  }
+}

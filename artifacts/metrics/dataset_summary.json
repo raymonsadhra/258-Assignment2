@@ -1,0 +1,60 @@
+{
+  "raw_rows": 192544,
+  "cleaned_deduplicated_rows": 192355,
+  "columns": [
+    "age",
+    "body type",
+    "bust size",
+    "category",
+    "fit",
+    "height",
+    "item_id",
+    "rating",
+    "rented for",
+    "review_date",
+    "review_summary",
+    "review_text",
+    "size",
+    "user_id",
+    "weight"
+  ],
+  "unique_users": 105571,
+  "unique_items": 5850,
+  "unique_user_item_pairs": 192278,
+  "repeated_pair_excess_rows": 77,
+  "interaction_density_percent": 0.031133582317145986,
+  "interaction_sparsity_percent": 99.96886641768286,
+  "date_min": "2010-11-03",
+  "date_max": "2018-01-08",
+  "label_counts": {
+    "small": 25747,
+    "fit": 141909,
+    "large": 24699
+  },
+  "label_proportions": {
+    "small": 0.1338514725377557,
+    "fit": 0.7377453146525954,
+    "large": 0.12840321280964884
+  },
+  "user_interactions": {
+    "mean": 1.8220439325193472,
+    "median": 1.0,
+    "p95": 5.0,
+    "p99": 11.0,
+    "max": 435,
+    "singletons": 71863
+  },
+  "item_interactions": {
+    "mean": 32.88119658119658,
+    "median": 14.0,
+    "p95": 106.0,
+    "p99": 324.5500000000011,
+    "max": 2240,
+    "singletons": 341
+  },
+  "review_word_count": {
+    "mean": 65.32397390242001,
+    "median": 56.0,
+    "p95": 146.0
+  }
+}
